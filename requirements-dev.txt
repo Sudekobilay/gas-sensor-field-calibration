@@ -1,0 +1,8 @@
+-r requirements.txt
+
+# Test and lint tools
+pytest>=8.0,<10.0
+ruff>=0.9,<1.0
+
+# Optional test-only dependency: enables the pytz rejection test.
+# Install separately with: python -m pip install pytz
