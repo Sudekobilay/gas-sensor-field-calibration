@@ -1,0 +1,2 @@
+﻿experiment_id,model,target,experiment_type,features,test_observations,mae,mse,rmse,bias,r2,mre,std_re,mape,spearman,undefined_metrics,input_type,window_length,seed,training_time,parameter_count
+d3_uci_seed42_20261211_4w_rbf_seed42,RBFRegressor,C6H6(GT),primary,"[""PT08.S1(CO)"", ""PT08.S3(NOx)"", ""PT08.S4(NO2)"", ""PT08.S5(O3)"", ""T"", ""RH""]",2064,5.8148488345177265,43.77740604792118,6.616449655813999,5.703456639462861,0.006170159529718439,2.374396310772287,6.89561389008462,237.82878609495506,0.7795795789607523,{},pointwise,,42,3.9704574000206776,

@@ -1,0 +1,3172 @@
+{
+  "report_schema_version": 1,
+  "generated_at_utc": "2026-12-09T20:38:42+00:00",
+  "source": {
+    "path_relative_to_repository": "Veri_Seti/raw/AirQualityUCI.xlsx",
+    "sha256": "c92d102bb35cd4c0b42c0b6a1336c4065ccdca7069f80a6890ee1b7e3124bd5d",
+    "worksheet": "AirQualityUCI"
+  },
+  "dataset_identity": {
+    "row_count": 9357,
+    "column_count": 15,
+    "columns_in_order": [
+      "Date",
+      "Time",
+      "CO(GT)",
+      "PT08.S1(CO)",
+      "NMHC(GT)",
+      "C6H6(GT)",
+      "PT08.S2(NMHC)",
+      "NOx(GT)",
+      "PT08.S3(NOx)",
+      "NO2(GT)",
+      "PT08.S4(NO2)",
+      "PT08.S5(O3)",
+      "T",
+      "RH",
+      "AH"
+    ],
+    "dtypes": {
+      "Date": "datetime64[us]",
+      "Time": "object",
+      "CO(GT)": "float64",
+      "PT08.S1(CO)": "float64",
+      "NMHC(GT)": "int64",
+      "C6H6(GT)": "float64",
+      "PT08.S2(NMHC)": "float64",
+      "NOx(GT)": "float64",
+      "PT08.S3(NOx)": "float64",
+      "NO2(GT)": "float64",
+      "PT08.S4(NO2)": "float64",
+      "PT08.S5(O3)": "float64",
+      "T": "float64",
+      "RH": "float64",
+      "AH": "float64"
+    },
+    "first_timestamp": "2004-03-10T18:00:00",
+    "last_timestamp": "2005-04-04T14:00:00",
+    "invalid_timestamp_rows": 0,
+    "duplicate_timestamps": 0,
+    "chronological_order_violations": 0,
+    "timestamp_interval_count": 9356,
+    "modal_timestamp_frequency": "0 days 01:00:00",
+    "irregular_interval_count_vs_modal_frequency": 0,
+    "missing_intervals_inferred_from_modal_frequency": 0
+  },
+  "validation": {
+    "is_valid": true,
+    "summary": "42 kontrol; 0 hata, 0 uyarı, 13 bilgi, 0 atlandı",
+    "checks": [
+      {
+        "name": "non_empty_dataset",
+        "severity": "ERROR",
+        "status": "PASSED",
+        "message": "DataFrame satır içeriyor.",
+        "observed": {
+          "rows": 9357
+        },
+        "expected": {
+          "rows": "en az 1"
+        }
+      },
+      {
+        "name": "duplicate_columns",
+        "severity": "ERROR",
+        "status": "PASSED",
+        "message": "Yinelenen sütun adları denetlendi.",
+        "observed": [],
+        "expected": []
+      },
+      {
+        "name": "missing_columns",
+        "severity": "ERROR",
+        "status": "PASSED",
+        "message": "Beklenen sütunların eksikliği denetlendi.",
+        "observed": [],
+        "expected": []
+      },
+      {
+        "name": "extra_columns",
+        "severity": "ERROR",
+        "status": "PASSED",
+        "message": "Beklenmeyen sütunlar denetlendi.",
+        "observed": [],
+        "expected": []
+      },
+      {
+        "name": "column_order",
+        "severity": "ERROR",
+        "status": "PASSED",
+        "message": "Mevcut beklenen sütunların sırası denetlendi.",
+        "observed": [
+          "Date",
+          "Time",
+          "CO(GT)",
+          "PT08.S1(CO)",
+          "NMHC(GT)",
+          "C6H6(GT)",
+          "PT08.S2(NMHC)",
+          "NOx(GT)",
+          "PT08.S3(NOx)",
+          "NO2(GT)",
+          "PT08.S4(NO2)",
+          "PT08.S5(O3)",
+          "T",
+          "RH",
+          "AH"
+        ],
+        "expected": [
+          "Date",
+          "Time",
+          "CO(GT)",
+          "PT08.S1(CO)",
+          "NMHC(GT)",
+          "C6H6(GT)",
+          "PT08.S2(NMHC)",
+          "NOx(GT)",
+          "PT08.S3(NOx)",
+          "NO2(GT)",
+          "PT08.S4(NO2)",
+          "PT08.S5(O3)",
+          "T",
+          "RH",
+          "AH"
+        ]
+      },
+      {
+        "name": "numeric_dtypes",
+        "severity": "ERROR",
+        "status": "PASSED",
+        "message": "Beklenen ölçüm sütunlarının sayısal veri türleri denetlendi.",
+        "observed": {
+          "non_numeric": [],
+          "unavailable": []
+        },
+        "expected": "Beklenen ölçüm sütunları sayısal olmalı"
+      },
+      {
+        "name": "nan_values.Date",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'Date' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.Time",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'Time' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.CO(GT)",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'CO(GT)' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.PT08.S1(CO)",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'PT08.S1(CO)' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.NMHC(GT)",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'NMHC(GT)' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.C6H6(GT)",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'C6H6(GT)' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.PT08.S2(NMHC)",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'PT08.S2(NMHC)' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.NOx(GT)",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'NOx(GT)' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.PT08.S3(NOx)",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'PT08.S3(NOx)' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.NO2(GT)",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'NO2(GT)' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.PT08.S4(NO2)",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'PT08.S4(NO2)' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.PT08.S5(O3)",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'PT08.S5(O3)' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.T",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'T' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.RH",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'RH' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "nan_values.AH",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "'AH' sütunundaki gerçek NaN değerleri denetlendi.",
+        "observed": {
+          "count": 0,
+          "percent": 0.0,
+          "rows": 9357
+        },
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "uci_missing_code.CO(GT)",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'CO(GT)' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 1683,
+          "percent": 17.986534145559474,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "uci_missing_code.PT08.S1(CO)",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'PT08.S1(CO)' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 366,
+          "percent": 3.9115100993908305,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "uci_missing_code.NMHC(GT)",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'NMHC(GT)' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 8443,
+          "percent": 90.23191193758683,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "uci_missing_code.C6H6(GT)",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'C6H6(GT)' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 366,
+          "percent": 3.9115100993908305,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "uci_missing_code.PT08.S2(NMHC)",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'PT08.S2(NMHC)' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 366,
+          "percent": 3.9115100993908305,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "uci_missing_code.NOx(GT)",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'NOx(GT)' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 1639,
+          "percent": 17.51629795874746,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "uci_missing_code.PT08.S3(NOx)",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'PT08.S3(NOx)' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 366,
+          "percent": 3.9115100993908305,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "uci_missing_code.NO2(GT)",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'NO2(GT)' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 1642,
+          "percent": 17.54835951693919,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "uci_missing_code.PT08.S4(NO2)",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'PT08.S4(NO2)' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 366,
+          "percent": 3.9115100993908305,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "uci_missing_code.PT08.S5(O3)",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'PT08.S5(O3)' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 366,
+          "percent": 3.9115100993908305,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "uci_missing_code.T",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'T' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 366,
+          "percent": 3.9115100993908305,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "uci_missing_code.RH",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'RH' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 366,
+          "percent": 3.9115100993908305,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "uci_missing_code.AH",
+        "severity": "INFO",
+        "status": "PASSED",
+        "message": "'AH' sütunundaki UCI -200 eksik ölçüm kodu sayısı.",
+        "observed": {
+          "count": 366,
+          "percent": 3.9115100993908305,
+          "rows": 9357
+        },
+        "expected": {
+          "missing_code": -200
+        }
+      },
+      {
+        "name": "infinite_values",
+        "severity": "ERROR",
+        "status": "PASSED",
+        "message": "Sayısal sütunlardaki sonsuz değerler denetlendi.",
+        "observed": {
+          "values": [],
+          "unavailable": []
+        },
+        "expected": []
+      },
+      {
+        "name": "invalid_date_time",
+        "severity": "ERROR",
+        "status": "PASSED",
+        "message": "Date ve Time değerlerinin geçerliliği denetlendi.",
+        "observed": {
+          "invalid_rows": 0
+        },
+        "expected": {
+          "invalid_rows": 0
+        }
+      },
+      {
+        "name": "timestamps_created",
+        "severity": "ERROR",
+        "status": "PASSED",
+        "message": "Her satır için Date ve Time'dan zaman damgası oluşturuldu.",
+        "observed": {
+          "created": 9357,
+          "rows": 9357
+        },
+        "expected": {
+          "created": "tüm satırlar için"
+        }
+      },
+      {
+        "name": "duplicate_timestamps",
+        "severity": "ERROR",
+        "status": "PASSED",
+        "message": "Yinelenen zaman damgaları denetlendi.",
+        "observed": {
+          "rows": 0
+        },
+        "expected": {
+          "rows": 0
+        }
+      },
+      {
+        "name": "chronological_order",
+        "severity": "ERROR",
+        "status": "PASSED",
+        "message": "Zaman damgalarının satır sırasındaki kronolojisi denetlendi.",
+        "observed": {
+          "monotonic_increasing": true
+        },
+        "expected": {
+          "monotonic_increasing": true
+        }
+      },
+      {
+        "name": "frequency_gaps",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "Beklenen frekanstan büyük zaman boşlukları denetlendi.",
+        "observed": [],
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "frequency_short_intervals",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "Beklenen frekanstan küçük aralıklar denetlendi.",
+        "observed": [],
+        "expected": {
+          "count": 0
+        }
+      },
+      {
+        "name": "frequency_irregularities",
+        "severity": "WARNING",
+        "status": "PASSED",
+        "message": "Beklenen frekansın tam katı olmayan büyük aralıklar denetlendi.",
+        "observed": [],
+        "expected": {
+          "count": 0
+        }
+      }
+    ]
+  },
+  "missing_values": {
+    "by_column": {
+      "CO(GT)": {
+        "sentinel_count": 1683,
+        "sentinel_percent": 17.986534145559474,
+        "actual_nan_count": 0,
+        "missing_count": 1683,
+        "missing_percent": 17.986534145559474,
+        "valid_observation_count": 7674
+      },
+      "PT08.S1(CO)": {
+        "sentinel_count": 366,
+        "sentinel_percent": 3.9115100993908305,
+        "actual_nan_count": 0,
+        "missing_count": 366,
+        "missing_percent": 3.9115100993908305,
+        "valid_observation_count": 8991
+      },
+      "NMHC(GT)": {
+        "sentinel_count": 8443,
+        "sentinel_percent": 90.23191193758683,
+        "actual_nan_count": 0,
+        "missing_count": 8443,
+        "missing_percent": 90.23191193758683,
+        "valid_observation_count": 914
+      },
+      "C6H6(GT)": {
+        "sentinel_count": 366,
+        "sentinel_percent": 3.9115100993908305,
+        "actual_nan_count": 0,
+        "missing_count": 366,
+        "missing_percent": 3.9115100993908305,
+        "valid_observation_count": 8991
+      },
+      "PT08.S2(NMHC)": {
+        "sentinel_count": 366,
+        "sentinel_percent": 3.9115100993908305,
+        "actual_nan_count": 0,
+        "missing_count": 366,
+        "missing_percent": 3.9115100993908305,
+        "valid_observation_count": 8991
+      },
+      "NOx(GT)": {
+        "sentinel_count": 1639,
+        "sentinel_percent": 17.51629795874746,
+        "actual_nan_count": 0,
+        "missing_count": 1639,
+        "missing_percent": 17.51629795874746,
+        "valid_observation_count": 7718
+      },
+      "PT08.S3(NOx)": {
+        "sentinel_count": 366,
+        "sentinel_percent": 3.9115100993908305,
+        "actual_nan_count": 0,
+        "missing_count": 366,
+        "missing_percent": 3.9115100993908305,
+        "valid_observation_count": 8991
+      },
+      "NO2(GT)": {
+        "sentinel_count": 1642,
+        "sentinel_percent": 17.54835951693919,
+        "actual_nan_count": 0,
+        "missing_count": 1642,
+        "missing_percent": 17.54835951693919,
+        "valid_observation_count": 7715
+      },
+      "PT08.S4(NO2)": {
+        "sentinel_count": 366,
+        "sentinel_percent": 3.9115100993908305,
+        "actual_nan_count": 0,
+        "missing_count": 366,
+        "missing_percent": 3.9115100993908305,
+        "valid_observation_count": 8991
+      },
+      "PT08.S5(O3)": {
+        "sentinel_count": 366,
+        "sentinel_percent": 3.9115100993908305,
+        "actual_nan_count": 0,
+        "missing_count": 366,
+        "missing_percent": 3.9115100993908305,
+        "valid_observation_count": 8991
+      },
+      "T": {
+        "sentinel_count": 366,
+        "sentinel_percent": 3.9115100993908305,
+        "actual_nan_count": 0,
+        "missing_count": 366,
+        "missing_percent": 3.9115100993908305,
+        "valid_observation_count": 8991
+      },
+      "RH": {
+        "sentinel_count": 366,
+        "sentinel_percent": 3.9115100993908305,
+        "actual_nan_count": 0,
+        "missing_count": 366,
+        "missing_percent": 3.9115100993908305,
+        "valid_observation_count": 8991
+      },
+      "AH": {
+        "sentinel_count": 366,
+        "sentinel_percent": 3.9115100993908305,
+        "actual_nan_count": 0,
+        "missing_count": 366,
+        "missing_percent": 3.9115100993908305,
+        "valid_observation_count": 8991
+      }
+    },
+    "monthly_by_column": [
+      {
+        "month": "2004-03",
+        "column": "CO(GT)",
+        "row_count": 510,
+        "sentinel_count": 18,
+        "sentinel_percent": 3.5294117647058822,
+        "actual_nan_count": 0,
+        "missing_count": 18,
+        "missing_percent": 3.5294117647058822,
+        "valid_observation_count": 492
+      },
+      {
+        "month": "2004-04",
+        "column": "CO(GT)",
+        "row_count": 720,
+        "sentinel_count": 225,
+        "sentinel_percent": 31.25,
+        "actual_nan_count": 0,
+        "missing_count": 225,
+        "missing_percent": 31.25,
+        "valid_observation_count": 495
+      },
+      {
+        "month": "2004-05",
+        "column": "CO(GT)",
+        "row_count": 744,
+        "sentinel_count": 152,
+        "sentinel_percent": 20.43010752688172,
+        "actual_nan_count": 0,
+        "missing_count": 152,
+        "missing_percent": 20.43010752688172,
+        "valid_observation_count": 592
+      },
+      {
+        "month": "2004-06",
+        "column": "CO(GT)",
+        "row_count": 720,
+        "sentinel_count": 76,
+        "sentinel_percent": 10.555555555555555,
+        "actual_nan_count": 0,
+        "missing_count": 76,
+        "missing_percent": 10.555555555555555,
+        "valid_observation_count": 644
+      },
+      {
+        "month": "2004-07",
+        "column": "CO(GT)",
+        "row_count": 744,
+        "sentinel_count": 186,
+        "sentinel_percent": 25.0,
+        "actual_nan_count": 0,
+        "missing_count": 186,
+        "missing_percent": 25.0,
+        "valid_observation_count": 558
+      },
+      {
+        "month": "2004-08",
+        "column": "CO(GT)",
+        "row_count": 744,
+        "sentinel_count": 267,
+        "sentinel_percent": 35.88709677419355,
+        "actual_nan_count": 0,
+        "missing_count": 267,
+        "missing_percent": 35.88709677419355,
+        "valid_observation_count": 477
+      },
+      {
+        "month": "2004-09",
+        "column": "CO(GT)",
+        "row_count": 720,
+        "sentinel_count": 164,
+        "sentinel_percent": 22.77777777777778,
+        "actual_nan_count": 0,
+        "missing_count": 164,
+        "missing_percent": 22.77777777777778,
+        "valid_observation_count": 556
+      },
+      {
+        "month": "2004-10",
+        "column": "CO(GT)",
+        "row_count": 744,
+        "sentinel_count": 351,
+        "sentinel_percent": 47.17741935483871,
+        "actual_nan_count": 0,
+        "missing_count": 351,
+        "missing_percent": 47.17741935483871,
+        "valid_observation_count": 393
+      },
+      {
+        "month": "2004-11",
+        "column": "CO(GT)",
+        "row_count": 720,
+        "sentinel_count": 41,
+        "sentinel_percent": 5.694444444444445,
+        "actual_nan_count": 0,
+        "missing_count": 41,
+        "missing_percent": 5.694444444444445,
+        "valid_observation_count": 679
+      },
+      {
+        "month": "2004-12",
+        "column": "CO(GT)",
+        "row_count": 744,
+        "sentinel_count": 104,
+        "sentinel_percent": 13.978494623655912,
+        "actual_nan_count": 0,
+        "missing_count": 104,
+        "missing_percent": 13.978494623655912,
+        "valid_observation_count": 640
+      },
+      {
+        "month": "2005-01",
+        "column": "CO(GT)",
+        "row_count": 744,
+        "sentinel_count": 68,
+        "sentinel_percent": 9.13978494623656,
+        "actual_nan_count": 0,
+        "missing_count": 68,
+        "missing_percent": 9.13978494623656,
+        "valid_observation_count": 676
+      },
+      {
+        "month": "2005-02",
+        "column": "CO(GT)",
+        "row_count": 672,
+        "sentinel_count": 9,
+        "sentinel_percent": 1.3392857142857142,
+        "actual_nan_count": 0,
+        "missing_count": 9,
+        "missing_percent": 1.3392857142857142,
+        "valid_observation_count": 663
+      },
+      {
+        "month": "2005-03",
+        "column": "CO(GT)",
+        "row_count": 744,
+        "sentinel_count": 20,
+        "sentinel_percent": 2.6881720430107525,
+        "actual_nan_count": 0,
+        "missing_count": 20,
+        "missing_percent": 2.6881720430107525,
+        "valid_observation_count": 724
+      },
+      {
+        "month": "2005-04",
+        "column": "CO(GT)",
+        "row_count": 87,
+        "sentinel_count": 2,
+        "sentinel_percent": 2.2988505747126435,
+        "actual_nan_count": 0,
+        "missing_count": 2,
+        "missing_percent": 2.2988505747126435,
+        "valid_observation_count": 85
+      },
+      {
+        "month": "2004-03",
+        "column": "PT08.S1(CO)",
+        "row_count": 510,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 510
+      },
+      {
+        "month": "2004-04",
+        "column": "PT08.S1(CO)",
+        "row_count": 720,
+        "sentinel_count": 27,
+        "sentinel_percent": 3.75,
+        "actual_nan_count": 0,
+        "missing_count": 27,
+        "missing_percent": 3.75,
+        "valid_observation_count": 693
+      },
+      {
+        "month": "2004-05",
+        "column": "PT08.S1(CO)",
+        "row_count": 744,
+        "sentinel_count": 14,
+        "sentinel_percent": 1.881720430107527,
+        "actual_nan_count": 0,
+        "missing_count": 14,
+        "missing_percent": 1.881720430107527,
+        "valid_observation_count": 730
+      },
+      {
+        "month": "2004-06",
+        "column": "PT08.S1(CO)",
+        "row_count": 720,
+        "sentinel_count": 38,
+        "sentinel_percent": 5.277777777777778,
+        "actual_nan_count": 0,
+        "missing_count": 38,
+        "missing_percent": 5.277777777777778,
+        "valid_observation_count": 682
+      },
+      {
+        "month": "2004-07",
+        "column": "PT08.S1(CO)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-08",
+        "column": "PT08.S1(CO)",
+        "row_count": 744,
+        "sentinel_count": 49,
+        "sentinel_percent": 6.586021505376344,
+        "actual_nan_count": 0,
+        "missing_count": 49,
+        "missing_percent": 6.586021505376344,
+        "valid_observation_count": 695
+      },
+      {
+        "month": "2004-09",
+        "column": "PT08.S1(CO)",
+        "row_count": 720,
+        "sentinel_count": 18,
+        "sentinel_percent": 2.5,
+        "actual_nan_count": 0,
+        "missing_count": 18,
+        "missing_percent": 2.5,
+        "valid_observation_count": 702
+      },
+      {
+        "month": "2004-10",
+        "column": "PT08.S1(CO)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-11",
+        "column": "PT08.S1(CO)",
+        "row_count": 720,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 720
+      },
+      {
+        "month": "2004-12",
+        "column": "PT08.S1(CO)",
+        "row_count": 744,
+        "sentinel_count": 80,
+        "sentinel_percent": 10.75268817204301,
+        "actual_nan_count": 0,
+        "missing_count": 80,
+        "missing_percent": 10.75268817204301,
+        "valid_observation_count": 664
+      },
+      {
+        "month": "2005-01",
+        "column": "PT08.S1(CO)",
+        "row_count": 744,
+        "sentinel_count": 61,
+        "sentinel_percent": 8.198924731182796,
+        "actual_nan_count": 0,
+        "missing_count": 61,
+        "missing_percent": 8.198924731182796,
+        "valid_observation_count": 683
+      },
+      {
+        "month": "2005-02",
+        "column": "PT08.S1(CO)",
+        "row_count": 672,
+        "sentinel_count": 76,
+        "sentinel_percent": 11.30952380952381,
+        "actual_nan_count": 0,
+        "missing_count": 76,
+        "missing_percent": 11.30952380952381,
+        "valid_observation_count": 596
+      },
+      {
+        "month": "2005-03",
+        "column": "PT08.S1(CO)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2005-04",
+        "column": "PT08.S1(CO)",
+        "row_count": 87,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 87
+      },
+      {
+        "month": "2004-03",
+        "column": "NMHC(GT)",
+        "row_count": 510,
+        "sentinel_count": 103,
+        "sentinel_percent": 20.19607843137255,
+        "actual_nan_count": 0,
+        "missing_count": 103,
+        "missing_percent": 20.19607843137255,
+        "valid_observation_count": 407
+      },
+      {
+        "month": "2004-04",
+        "column": "NMHC(GT)",
+        "row_count": 720,
+        "sentinel_count": 214,
+        "sentinel_percent": 29.72222222222222,
+        "actual_nan_count": 0,
+        "missing_count": 214,
+        "missing_percent": 29.72222222222222,
+        "valid_observation_count": 506
+      },
+      {
+        "month": "2004-05",
+        "column": "NMHC(GT)",
+        "row_count": 744,
+        "sentinel_count": 743,
+        "sentinel_percent": 99.86559139784946,
+        "actual_nan_count": 0,
+        "missing_count": 743,
+        "missing_percent": 99.86559139784946,
+        "valid_observation_count": 1
+      },
+      {
+        "month": "2004-06",
+        "column": "NMHC(GT)",
+        "row_count": 720,
+        "sentinel_count": 720,
+        "sentinel_percent": 100.0,
+        "actual_nan_count": 0,
+        "missing_count": 720,
+        "missing_percent": 100.0,
+        "valid_observation_count": 0
+      },
+      {
+        "month": "2004-07",
+        "column": "NMHC(GT)",
+        "row_count": 744,
+        "sentinel_count": 744,
+        "sentinel_percent": 100.0,
+        "actual_nan_count": 0,
+        "missing_count": 744,
+        "missing_percent": 100.0,
+        "valid_observation_count": 0
+      },
+      {
+        "month": "2004-08",
+        "column": "NMHC(GT)",
+        "row_count": 744,
+        "sentinel_count": 744,
+        "sentinel_percent": 100.0,
+        "actual_nan_count": 0,
+        "missing_count": 744,
+        "missing_percent": 100.0,
+        "valid_observation_count": 0
+      },
+      {
+        "month": "2004-09",
+        "column": "NMHC(GT)",
+        "row_count": 720,
+        "sentinel_count": 720,
+        "sentinel_percent": 100.0,
+        "actual_nan_count": 0,
+        "missing_count": 720,
+        "missing_percent": 100.0,
+        "valid_observation_count": 0
+      },
+      {
+        "month": "2004-10",
+        "column": "NMHC(GT)",
+        "row_count": 744,
+        "sentinel_count": 744,
+        "sentinel_percent": 100.0,
+        "actual_nan_count": 0,
+        "missing_count": 744,
+        "missing_percent": 100.0,
+        "valid_observation_count": 0
+      },
+      {
+        "month": "2004-11",
+        "column": "NMHC(GT)",
+        "row_count": 720,
+        "sentinel_count": 720,
+        "sentinel_percent": 100.0,
+        "actual_nan_count": 0,
+        "missing_count": 720,
+        "missing_percent": 100.0,
+        "valid_observation_count": 0
+      },
+      {
+        "month": "2004-12",
+        "column": "NMHC(GT)",
+        "row_count": 744,
+        "sentinel_count": 744,
+        "sentinel_percent": 100.0,
+        "actual_nan_count": 0,
+        "missing_count": 744,
+        "missing_percent": 100.0,
+        "valid_observation_count": 0
+      },
+      {
+        "month": "2005-01",
+        "column": "NMHC(GT)",
+        "row_count": 744,
+        "sentinel_count": 744,
+        "sentinel_percent": 100.0,
+        "actual_nan_count": 0,
+        "missing_count": 744,
+        "missing_percent": 100.0,
+        "valid_observation_count": 0
+      },
+      {
+        "month": "2005-02",
+        "column": "NMHC(GT)",
+        "row_count": 672,
+        "sentinel_count": 672,
+        "sentinel_percent": 100.0,
+        "actual_nan_count": 0,
+        "missing_count": 672,
+        "missing_percent": 100.0,
+        "valid_observation_count": 0
+      },
+      {
+        "month": "2005-03",
+        "column": "NMHC(GT)",
+        "row_count": 744,
+        "sentinel_count": 744,
+        "sentinel_percent": 100.0,
+        "actual_nan_count": 0,
+        "missing_count": 744,
+        "missing_percent": 100.0,
+        "valid_observation_count": 0
+      },
+      {
+        "month": "2005-04",
+        "column": "NMHC(GT)",
+        "row_count": 87,
+        "sentinel_count": 87,
+        "sentinel_percent": 100.0,
+        "actual_nan_count": 0,
+        "missing_count": 87,
+        "missing_percent": 100.0,
+        "valid_observation_count": 0
+      },
+      {
+        "month": "2004-03",
+        "column": "C6H6(GT)",
+        "row_count": 510,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 510
+      },
+      {
+        "month": "2004-04",
+        "column": "C6H6(GT)",
+        "row_count": 720,
+        "sentinel_count": 27,
+        "sentinel_percent": 3.75,
+        "actual_nan_count": 0,
+        "missing_count": 27,
+        "missing_percent": 3.75,
+        "valid_observation_count": 693
+      },
+      {
+        "month": "2004-05",
+        "column": "C6H6(GT)",
+        "row_count": 744,
+        "sentinel_count": 14,
+        "sentinel_percent": 1.881720430107527,
+        "actual_nan_count": 0,
+        "missing_count": 14,
+        "missing_percent": 1.881720430107527,
+        "valid_observation_count": 730
+      },
+      {
+        "month": "2004-06",
+        "column": "C6H6(GT)",
+        "row_count": 720,
+        "sentinel_count": 38,
+        "sentinel_percent": 5.277777777777778,
+        "actual_nan_count": 0,
+        "missing_count": 38,
+        "missing_percent": 5.277777777777778,
+        "valid_observation_count": 682
+      },
+      {
+        "month": "2004-07",
+        "column": "C6H6(GT)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-08",
+        "column": "C6H6(GT)",
+        "row_count": 744,
+        "sentinel_count": 49,
+        "sentinel_percent": 6.586021505376344,
+        "actual_nan_count": 0,
+        "missing_count": 49,
+        "missing_percent": 6.586021505376344,
+        "valid_observation_count": 695
+      },
+      {
+        "month": "2004-09",
+        "column": "C6H6(GT)",
+        "row_count": 720,
+        "sentinel_count": 18,
+        "sentinel_percent": 2.5,
+        "actual_nan_count": 0,
+        "missing_count": 18,
+        "missing_percent": 2.5,
+        "valid_observation_count": 702
+      },
+      {
+        "month": "2004-10",
+        "column": "C6H6(GT)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-11",
+        "column": "C6H6(GT)",
+        "row_count": 720,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 720
+      },
+      {
+        "month": "2004-12",
+        "column": "C6H6(GT)",
+        "row_count": 744,
+        "sentinel_count": 80,
+        "sentinel_percent": 10.75268817204301,
+        "actual_nan_count": 0,
+        "missing_count": 80,
+        "missing_percent": 10.75268817204301,
+        "valid_observation_count": 664
+      },
+      {
+        "month": "2005-01",
+        "column": "C6H6(GT)",
+        "row_count": 744,
+        "sentinel_count": 61,
+        "sentinel_percent": 8.198924731182796,
+        "actual_nan_count": 0,
+        "missing_count": 61,
+        "missing_percent": 8.198924731182796,
+        "valid_observation_count": 683
+      },
+      {
+        "month": "2005-02",
+        "column": "C6H6(GT)",
+        "row_count": 672,
+        "sentinel_count": 76,
+        "sentinel_percent": 11.30952380952381,
+        "actual_nan_count": 0,
+        "missing_count": 76,
+        "missing_percent": 11.30952380952381,
+        "valid_observation_count": 596
+      },
+      {
+        "month": "2005-03",
+        "column": "C6H6(GT)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2005-04",
+        "column": "C6H6(GT)",
+        "row_count": 87,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 87
+      },
+      {
+        "month": "2004-03",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 510,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 510
+      },
+      {
+        "month": "2004-04",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 720,
+        "sentinel_count": 27,
+        "sentinel_percent": 3.75,
+        "actual_nan_count": 0,
+        "missing_count": 27,
+        "missing_percent": 3.75,
+        "valid_observation_count": 693
+      },
+      {
+        "month": "2004-05",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 744,
+        "sentinel_count": 14,
+        "sentinel_percent": 1.881720430107527,
+        "actual_nan_count": 0,
+        "missing_count": 14,
+        "missing_percent": 1.881720430107527,
+        "valid_observation_count": 730
+      },
+      {
+        "month": "2004-06",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 720,
+        "sentinel_count": 38,
+        "sentinel_percent": 5.277777777777778,
+        "actual_nan_count": 0,
+        "missing_count": 38,
+        "missing_percent": 5.277777777777778,
+        "valid_observation_count": 682
+      },
+      {
+        "month": "2004-07",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-08",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 744,
+        "sentinel_count": 49,
+        "sentinel_percent": 6.586021505376344,
+        "actual_nan_count": 0,
+        "missing_count": 49,
+        "missing_percent": 6.586021505376344,
+        "valid_observation_count": 695
+      },
+      {
+        "month": "2004-09",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 720,
+        "sentinel_count": 18,
+        "sentinel_percent": 2.5,
+        "actual_nan_count": 0,
+        "missing_count": 18,
+        "missing_percent": 2.5,
+        "valid_observation_count": 702
+      },
+      {
+        "month": "2004-10",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-11",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 720,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 720
+      },
+      {
+        "month": "2004-12",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 744,
+        "sentinel_count": 80,
+        "sentinel_percent": 10.75268817204301,
+        "actual_nan_count": 0,
+        "missing_count": 80,
+        "missing_percent": 10.75268817204301,
+        "valid_observation_count": 664
+      },
+      {
+        "month": "2005-01",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 744,
+        "sentinel_count": 61,
+        "sentinel_percent": 8.198924731182796,
+        "actual_nan_count": 0,
+        "missing_count": 61,
+        "missing_percent": 8.198924731182796,
+        "valid_observation_count": 683
+      },
+      {
+        "month": "2005-02",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 672,
+        "sentinel_count": 76,
+        "sentinel_percent": 11.30952380952381,
+        "actual_nan_count": 0,
+        "missing_count": 76,
+        "missing_percent": 11.30952380952381,
+        "valid_observation_count": 596
+      },
+      {
+        "month": "2005-03",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2005-04",
+        "column": "PT08.S2(NMHC)",
+        "row_count": 87,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 87
+      },
+      {
+        "month": "2004-03",
+        "column": "NOx(GT)",
+        "row_count": 510,
+        "sentinel_count": 22,
+        "sentinel_percent": 4.313725490196078,
+        "actual_nan_count": 0,
+        "missing_count": 22,
+        "missing_percent": 4.313725490196078,
+        "valid_observation_count": 488
+      },
+      {
+        "month": "2004-04",
+        "column": "NOx(GT)",
+        "row_count": 720,
+        "sentinel_count": 234,
+        "sentinel_percent": 32.5,
+        "actual_nan_count": 0,
+        "missing_count": 234,
+        "missing_percent": 32.5,
+        "valid_observation_count": 486
+      },
+      {
+        "month": "2004-05",
+        "column": "NOx(GT)",
+        "row_count": 744,
+        "sentinel_count": 146,
+        "sentinel_percent": 19.623655913978492,
+        "actual_nan_count": 0,
+        "missing_count": 146,
+        "missing_percent": 19.623655913978492,
+        "valid_observation_count": 598
+      },
+      {
+        "month": "2004-06",
+        "column": "NOx(GT)",
+        "row_count": 720,
+        "sentinel_count": 71,
+        "sentinel_percent": 9.86111111111111,
+        "actual_nan_count": 0,
+        "missing_count": 71,
+        "missing_percent": 9.86111111111111,
+        "valid_observation_count": 649
+      },
+      {
+        "month": "2004-07",
+        "column": "NOx(GT)",
+        "row_count": 744,
+        "sentinel_count": 32,
+        "sentinel_percent": 4.301075268817205,
+        "actual_nan_count": 0,
+        "missing_count": 32,
+        "missing_percent": 4.301075268817205,
+        "valid_observation_count": 712
+      },
+      {
+        "month": "2004-08",
+        "column": "NOx(GT)",
+        "row_count": 744,
+        "sentinel_count": 242,
+        "sentinel_percent": 32.526881720430104,
+        "actual_nan_count": 0,
+        "missing_count": 242,
+        "missing_percent": 32.526881720430104,
+        "valid_observation_count": 502
+      },
+      {
+        "month": "2004-09",
+        "column": "NOx(GT)",
+        "row_count": 720,
+        "sentinel_count": 276,
+        "sentinel_percent": 38.333333333333336,
+        "actual_nan_count": 0,
+        "missing_count": 276,
+        "missing_percent": 38.333333333333336,
+        "valid_observation_count": 444
+      },
+      {
+        "month": "2004-10",
+        "column": "NOx(GT)",
+        "row_count": 744,
+        "sentinel_count": 357,
+        "sentinel_percent": 47.983870967741936,
+        "actual_nan_count": 0,
+        "missing_count": 357,
+        "missing_percent": 47.983870967741936,
+        "valid_observation_count": 387
+      },
+      {
+        "month": "2004-11",
+        "column": "NOx(GT)",
+        "row_count": 720,
+        "sentinel_count": 62,
+        "sentinel_percent": 8.61111111111111,
+        "actual_nan_count": 0,
+        "missing_count": 62,
+        "missing_percent": 8.61111111111111,
+        "valid_observation_count": 658
+      },
+      {
+        "month": "2004-12",
+        "column": "NOx(GT)",
+        "row_count": 744,
+        "sentinel_count": 122,
+        "sentinel_percent": 16.397849462365592,
+        "actual_nan_count": 0,
+        "missing_count": 122,
+        "missing_percent": 16.397849462365592,
+        "valid_observation_count": 622
+      },
+      {
+        "month": "2005-01",
+        "column": "NOx(GT)",
+        "row_count": 744,
+        "sentinel_count": 34,
+        "sentinel_percent": 4.56989247311828,
+        "actual_nan_count": 0,
+        "missing_count": 34,
+        "missing_percent": 4.56989247311828,
+        "valid_observation_count": 710
+      },
+      {
+        "month": "2005-02",
+        "column": "NOx(GT)",
+        "row_count": 672,
+        "sentinel_count": 30,
+        "sentinel_percent": 4.464285714285714,
+        "actual_nan_count": 0,
+        "missing_count": 30,
+        "missing_percent": 4.464285714285714,
+        "valid_observation_count": 642
+      },
+      {
+        "month": "2005-03",
+        "column": "NOx(GT)",
+        "row_count": 744,
+        "sentinel_count": 11,
+        "sentinel_percent": 1.478494623655914,
+        "actual_nan_count": 0,
+        "missing_count": 11,
+        "missing_percent": 1.478494623655914,
+        "valid_observation_count": 733
+      },
+      {
+        "month": "2005-04",
+        "column": "NOx(GT)",
+        "row_count": 87,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 87
+      },
+      {
+        "month": "2004-03",
+        "column": "PT08.S3(NOx)",
+        "row_count": 510,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 510
+      },
+      {
+        "month": "2004-04",
+        "column": "PT08.S3(NOx)",
+        "row_count": 720,
+        "sentinel_count": 27,
+        "sentinel_percent": 3.75,
+        "actual_nan_count": 0,
+        "missing_count": 27,
+        "missing_percent": 3.75,
+        "valid_observation_count": 693
+      },
+      {
+        "month": "2004-05",
+        "column": "PT08.S3(NOx)",
+        "row_count": 744,
+        "sentinel_count": 14,
+        "sentinel_percent": 1.881720430107527,
+        "actual_nan_count": 0,
+        "missing_count": 14,
+        "missing_percent": 1.881720430107527,
+        "valid_observation_count": 730
+      },
+      {
+        "month": "2004-06",
+        "column": "PT08.S3(NOx)",
+        "row_count": 720,
+        "sentinel_count": 38,
+        "sentinel_percent": 5.277777777777778,
+        "actual_nan_count": 0,
+        "missing_count": 38,
+        "missing_percent": 5.277777777777778,
+        "valid_observation_count": 682
+      },
+      {
+        "month": "2004-07",
+        "column": "PT08.S3(NOx)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-08",
+        "column": "PT08.S3(NOx)",
+        "row_count": 744,
+        "sentinel_count": 49,
+        "sentinel_percent": 6.586021505376344,
+        "actual_nan_count": 0,
+        "missing_count": 49,
+        "missing_percent": 6.586021505376344,
+        "valid_observation_count": 695
+      },
+      {
+        "month": "2004-09",
+        "column": "PT08.S3(NOx)",
+        "row_count": 720,
+        "sentinel_count": 18,
+        "sentinel_percent": 2.5,
+        "actual_nan_count": 0,
+        "missing_count": 18,
+        "missing_percent": 2.5,
+        "valid_observation_count": 702
+      },
+      {
+        "month": "2004-10",
+        "column": "PT08.S3(NOx)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-11",
+        "column": "PT08.S3(NOx)",
+        "row_count": 720,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 720
+      },
+      {
+        "month": "2004-12",
+        "column": "PT08.S3(NOx)",
+        "row_count": 744,
+        "sentinel_count": 80,
+        "sentinel_percent": 10.75268817204301,
+        "actual_nan_count": 0,
+        "missing_count": 80,
+        "missing_percent": 10.75268817204301,
+        "valid_observation_count": 664
+      },
+      {
+        "month": "2005-01",
+        "column": "PT08.S3(NOx)",
+        "row_count": 744,
+        "sentinel_count": 61,
+        "sentinel_percent": 8.198924731182796,
+        "actual_nan_count": 0,
+        "missing_count": 61,
+        "missing_percent": 8.198924731182796,
+        "valid_observation_count": 683
+      },
+      {
+        "month": "2005-02",
+        "column": "PT08.S3(NOx)",
+        "row_count": 672,
+        "sentinel_count": 76,
+        "sentinel_percent": 11.30952380952381,
+        "actual_nan_count": 0,
+        "missing_count": 76,
+        "missing_percent": 11.30952380952381,
+        "valid_observation_count": 596
+      },
+      {
+        "month": "2005-03",
+        "column": "PT08.S3(NOx)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2005-04",
+        "column": "PT08.S3(NOx)",
+        "row_count": 87,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 87
+      },
+      {
+        "month": "2004-03",
+        "column": "NO2(GT)",
+        "row_count": 510,
+        "sentinel_count": 22,
+        "sentinel_percent": 4.313725490196078,
+        "actual_nan_count": 0,
+        "missing_count": 22,
+        "missing_percent": 4.313725490196078,
+        "valid_observation_count": 488
+      },
+      {
+        "month": "2004-04",
+        "column": "NO2(GT)",
+        "row_count": 720,
+        "sentinel_count": 234,
+        "sentinel_percent": 32.5,
+        "actual_nan_count": 0,
+        "missing_count": 234,
+        "missing_percent": 32.5,
+        "valid_observation_count": 486
+      },
+      {
+        "month": "2004-05",
+        "column": "NO2(GT)",
+        "row_count": 744,
+        "sentinel_count": 146,
+        "sentinel_percent": 19.623655913978492,
+        "actual_nan_count": 0,
+        "missing_count": 146,
+        "missing_percent": 19.623655913978492,
+        "valid_observation_count": 598
+      },
+      {
+        "month": "2004-06",
+        "column": "NO2(GT)",
+        "row_count": 720,
+        "sentinel_count": 72,
+        "sentinel_percent": 10.0,
+        "actual_nan_count": 0,
+        "missing_count": 72,
+        "missing_percent": 10.0,
+        "valid_observation_count": 648
+      },
+      {
+        "month": "2004-07",
+        "column": "NO2(GT)",
+        "row_count": 744,
+        "sentinel_count": 33,
+        "sentinel_percent": 4.435483870967742,
+        "actual_nan_count": 0,
+        "missing_count": 33,
+        "missing_percent": 4.435483870967742,
+        "valid_observation_count": 711
+      },
+      {
+        "month": "2004-08",
+        "column": "NO2(GT)",
+        "row_count": 744,
+        "sentinel_count": 243,
+        "sentinel_percent": 32.66129032258064,
+        "actual_nan_count": 0,
+        "missing_count": 243,
+        "missing_percent": 32.66129032258064,
+        "valid_observation_count": 501
+      },
+      {
+        "month": "2004-09",
+        "column": "NO2(GT)",
+        "row_count": 720,
+        "sentinel_count": 276,
+        "sentinel_percent": 38.333333333333336,
+        "actual_nan_count": 0,
+        "missing_count": 276,
+        "missing_percent": 38.333333333333336,
+        "valid_observation_count": 444
+      },
+      {
+        "month": "2004-10",
+        "column": "NO2(GT)",
+        "row_count": 744,
+        "sentinel_count": 357,
+        "sentinel_percent": 47.983870967741936,
+        "actual_nan_count": 0,
+        "missing_count": 357,
+        "missing_percent": 47.983870967741936,
+        "valid_observation_count": 387
+      },
+      {
+        "month": "2004-11",
+        "column": "NO2(GT)",
+        "row_count": 720,
+        "sentinel_count": 62,
+        "sentinel_percent": 8.61111111111111,
+        "actual_nan_count": 0,
+        "missing_count": 62,
+        "missing_percent": 8.61111111111111,
+        "valid_observation_count": 658
+      },
+      {
+        "month": "2004-12",
+        "column": "NO2(GT)",
+        "row_count": 744,
+        "sentinel_count": 122,
+        "sentinel_percent": 16.397849462365592,
+        "actual_nan_count": 0,
+        "missing_count": 122,
+        "missing_percent": 16.397849462365592,
+        "valid_observation_count": 622
+      },
+      {
+        "month": "2005-01",
+        "column": "NO2(GT)",
+        "row_count": 744,
+        "sentinel_count": 34,
+        "sentinel_percent": 4.56989247311828,
+        "actual_nan_count": 0,
+        "missing_count": 34,
+        "missing_percent": 4.56989247311828,
+        "valid_observation_count": 710
+      },
+      {
+        "month": "2005-02",
+        "column": "NO2(GT)",
+        "row_count": 672,
+        "sentinel_count": 30,
+        "sentinel_percent": 4.464285714285714,
+        "actual_nan_count": 0,
+        "missing_count": 30,
+        "missing_percent": 4.464285714285714,
+        "valid_observation_count": 642
+      },
+      {
+        "month": "2005-03",
+        "column": "NO2(GT)",
+        "row_count": 744,
+        "sentinel_count": 11,
+        "sentinel_percent": 1.478494623655914,
+        "actual_nan_count": 0,
+        "missing_count": 11,
+        "missing_percent": 1.478494623655914,
+        "valid_observation_count": 733
+      },
+      {
+        "month": "2005-04",
+        "column": "NO2(GT)",
+        "row_count": 87,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 87
+      },
+      {
+        "month": "2004-03",
+        "column": "PT08.S4(NO2)",
+        "row_count": 510,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 510
+      },
+      {
+        "month": "2004-04",
+        "column": "PT08.S4(NO2)",
+        "row_count": 720,
+        "sentinel_count": 27,
+        "sentinel_percent": 3.75,
+        "actual_nan_count": 0,
+        "missing_count": 27,
+        "missing_percent": 3.75,
+        "valid_observation_count": 693
+      },
+      {
+        "month": "2004-05",
+        "column": "PT08.S4(NO2)",
+        "row_count": 744,
+        "sentinel_count": 14,
+        "sentinel_percent": 1.881720430107527,
+        "actual_nan_count": 0,
+        "missing_count": 14,
+        "missing_percent": 1.881720430107527,
+        "valid_observation_count": 730
+      },
+      {
+        "month": "2004-06",
+        "column": "PT08.S4(NO2)",
+        "row_count": 720,
+        "sentinel_count": 38,
+        "sentinel_percent": 5.277777777777778,
+        "actual_nan_count": 0,
+        "missing_count": 38,
+        "missing_percent": 5.277777777777778,
+        "valid_observation_count": 682
+      },
+      {
+        "month": "2004-07",
+        "column": "PT08.S4(NO2)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-08",
+        "column": "PT08.S4(NO2)",
+        "row_count": 744,
+        "sentinel_count": 49,
+        "sentinel_percent": 6.586021505376344,
+        "actual_nan_count": 0,
+        "missing_count": 49,
+        "missing_percent": 6.586021505376344,
+        "valid_observation_count": 695
+      },
+      {
+        "month": "2004-09",
+        "column": "PT08.S4(NO2)",
+        "row_count": 720,
+        "sentinel_count": 18,
+        "sentinel_percent": 2.5,
+        "actual_nan_count": 0,
+        "missing_count": 18,
+        "missing_percent": 2.5,
+        "valid_observation_count": 702
+      },
+      {
+        "month": "2004-10",
+        "column": "PT08.S4(NO2)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-11",
+        "column": "PT08.S4(NO2)",
+        "row_count": 720,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 720
+      },
+      {
+        "month": "2004-12",
+        "column": "PT08.S4(NO2)",
+        "row_count": 744,
+        "sentinel_count": 80,
+        "sentinel_percent": 10.75268817204301,
+        "actual_nan_count": 0,
+        "missing_count": 80,
+        "missing_percent": 10.75268817204301,
+        "valid_observation_count": 664
+      },
+      {
+        "month": "2005-01",
+        "column": "PT08.S4(NO2)",
+        "row_count": 744,
+        "sentinel_count": 61,
+        "sentinel_percent": 8.198924731182796,
+        "actual_nan_count": 0,
+        "missing_count": 61,
+        "missing_percent": 8.198924731182796,
+        "valid_observation_count": 683
+      },
+      {
+        "month": "2005-02",
+        "column": "PT08.S4(NO2)",
+        "row_count": 672,
+        "sentinel_count": 76,
+        "sentinel_percent": 11.30952380952381,
+        "actual_nan_count": 0,
+        "missing_count": 76,
+        "missing_percent": 11.30952380952381,
+        "valid_observation_count": 596
+      },
+      {
+        "month": "2005-03",
+        "column": "PT08.S4(NO2)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2005-04",
+        "column": "PT08.S4(NO2)",
+        "row_count": 87,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 87
+      },
+      {
+        "month": "2004-03",
+        "column": "PT08.S5(O3)",
+        "row_count": 510,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 510
+      },
+      {
+        "month": "2004-04",
+        "column": "PT08.S5(O3)",
+        "row_count": 720,
+        "sentinel_count": 27,
+        "sentinel_percent": 3.75,
+        "actual_nan_count": 0,
+        "missing_count": 27,
+        "missing_percent": 3.75,
+        "valid_observation_count": 693
+      },
+      {
+        "month": "2004-05",
+        "column": "PT08.S5(O3)",
+        "row_count": 744,
+        "sentinel_count": 14,
+        "sentinel_percent": 1.881720430107527,
+        "actual_nan_count": 0,
+        "missing_count": 14,
+        "missing_percent": 1.881720430107527,
+        "valid_observation_count": 730
+      },
+      {
+        "month": "2004-06",
+        "column": "PT08.S5(O3)",
+        "row_count": 720,
+        "sentinel_count": 38,
+        "sentinel_percent": 5.277777777777778,
+        "actual_nan_count": 0,
+        "missing_count": 38,
+        "missing_percent": 5.277777777777778,
+        "valid_observation_count": 682
+      },
+      {
+        "month": "2004-07",
+        "column": "PT08.S5(O3)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-08",
+        "column": "PT08.S5(O3)",
+        "row_count": 744,
+        "sentinel_count": 49,
+        "sentinel_percent": 6.586021505376344,
+        "actual_nan_count": 0,
+        "missing_count": 49,
+        "missing_percent": 6.586021505376344,
+        "valid_observation_count": 695
+      },
+      {
+        "month": "2004-09",
+        "column": "PT08.S5(O3)",
+        "row_count": 720,
+        "sentinel_count": 18,
+        "sentinel_percent": 2.5,
+        "actual_nan_count": 0,
+        "missing_count": 18,
+        "missing_percent": 2.5,
+        "valid_observation_count": 702
+      },
+      {
+        "month": "2004-10",
+        "column": "PT08.S5(O3)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-11",
+        "column": "PT08.S5(O3)",
+        "row_count": 720,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 720
+      },
+      {
+        "month": "2004-12",
+        "column": "PT08.S5(O3)",
+        "row_count": 744,
+        "sentinel_count": 80,
+        "sentinel_percent": 10.75268817204301,
+        "actual_nan_count": 0,
+        "missing_count": 80,
+        "missing_percent": 10.75268817204301,
+        "valid_observation_count": 664
+      },
+      {
+        "month": "2005-01",
+        "column": "PT08.S5(O3)",
+        "row_count": 744,
+        "sentinel_count": 61,
+        "sentinel_percent": 8.198924731182796,
+        "actual_nan_count": 0,
+        "missing_count": 61,
+        "missing_percent": 8.198924731182796,
+        "valid_observation_count": 683
+      },
+      {
+        "month": "2005-02",
+        "column": "PT08.S5(O3)",
+        "row_count": 672,
+        "sentinel_count": 76,
+        "sentinel_percent": 11.30952380952381,
+        "actual_nan_count": 0,
+        "missing_count": 76,
+        "missing_percent": 11.30952380952381,
+        "valid_observation_count": 596
+      },
+      {
+        "month": "2005-03",
+        "column": "PT08.S5(O3)",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2005-04",
+        "column": "PT08.S5(O3)",
+        "row_count": 87,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 87
+      },
+      {
+        "month": "2004-03",
+        "column": "T",
+        "row_count": 510,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 510
+      },
+      {
+        "month": "2004-04",
+        "column": "T",
+        "row_count": 720,
+        "sentinel_count": 27,
+        "sentinel_percent": 3.75,
+        "actual_nan_count": 0,
+        "missing_count": 27,
+        "missing_percent": 3.75,
+        "valid_observation_count": 693
+      },
+      {
+        "month": "2004-05",
+        "column": "T",
+        "row_count": 744,
+        "sentinel_count": 14,
+        "sentinel_percent": 1.881720430107527,
+        "actual_nan_count": 0,
+        "missing_count": 14,
+        "missing_percent": 1.881720430107527,
+        "valid_observation_count": 730
+      },
+      {
+        "month": "2004-06",
+        "column": "T",
+        "row_count": 720,
+        "sentinel_count": 38,
+        "sentinel_percent": 5.277777777777778,
+        "actual_nan_count": 0,
+        "missing_count": 38,
+        "missing_percent": 5.277777777777778,
+        "valid_observation_count": 682
+      },
+      {
+        "month": "2004-07",
+        "column": "T",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-08",
+        "column": "T",
+        "row_count": 744,
+        "sentinel_count": 49,
+        "sentinel_percent": 6.586021505376344,
+        "actual_nan_count": 0,
+        "missing_count": 49,
+        "missing_percent": 6.586021505376344,
+        "valid_observation_count": 695
+      },
+      {
+        "month": "2004-09",
+        "column": "T",
+        "row_count": 720,
+        "sentinel_count": 18,
+        "sentinel_percent": 2.5,
+        "actual_nan_count": 0,
+        "missing_count": 18,
+        "missing_percent": 2.5,
+        "valid_observation_count": 702
+      },
+      {
+        "month": "2004-10",
+        "column": "T",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-11",
+        "column": "T",
+        "row_count": 720,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 720
+      },
+      {
+        "month": "2004-12",
+        "column": "T",
+        "row_count": 744,
+        "sentinel_count": 80,
+        "sentinel_percent": 10.75268817204301,
+        "actual_nan_count": 0,
+        "missing_count": 80,
+        "missing_percent": 10.75268817204301,
+        "valid_observation_count": 664
+      },
+      {
+        "month": "2005-01",
+        "column": "T",
+        "row_count": 744,
+        "sentinel_count": 61,
+        "sentinel_percent": 8.198924731182796,
+        "actual_nan_count": 0,
+        "missing_count": 61,
+        "missing_percent": 8.198924731182796,
+        "valid_observation_count": 683
+      },
+      {
+        "month": "2005-02",
+        "column": "T",
+        "row_count": 672,
+        "sentinel_count": 76,
+        "sentinel_percent": 11.30952380952381,
+        "actual_nan_count": 0,
+        "missing_count": 76,
+        "missing_percent": 11.30952380952381,
+        "valid_observation_count": 596
+      },
+      {
+        "month": "2005-03",
+        "column": "T",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2005-04",
+        "column": "T",
+        "row_count": 87,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 87
+      },
+      {
+        "month": "2004-03",
+        "column": "RH",
+        "row_count": 510,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 510
+      },
+      {
+        "month": "2004-04",
+        "column": "RH",
+        "row_count": 720,
+        "sentinel_count": 27,
+        "sentinel_percent": 3.75,
+        "actual_nan_count": 0,
+        "missing_count": 27,
+        "missing_percent": 3.75,
+        "valid_observation_count": 693
+      },
+      {
+        "month": "2004-05",
+        "column": "RH",
+        "row_count": 744,
+        "sentinel_count": 14,
+        "sentinel_percent": 1.881720430107527,
+        "actual_nan_count": 0,
+        "missing_count": 14,
+        "missing_percent": 1.881720430107527,
+        "valid_observation_count": 730
+      },
+      {
+        "month": "2004-06",
+        "column": "RH",
+        "row_count": 720,
+        "sentinel_count": 38,
+        "sentinel_percent": 5.277777777777778,
+        "actual_nan_count": 0,
+        "missing_count": 38,
+        "missing_percent": 5.277777777777778,
+        "valid_observation_count": 682
+      },
+      {
+        "month": "2004-07",
+        "column": "RH",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-08",
+        "column": "RH",
+        "row_count": 744,
+        "sentinel_count": 49,
+        "sentinel_percent": 6.586021505376344,
+        "actual_nan_count": 0,
+        "missing_count": 49,
+        "missing_percent": 6.586021505376344,
+        "valid_observation_count": 695
+      },
+      {
+        "month": "2004-09",
+        "column": "RH",
+        "row_count": 720,
+        "sentinel_count": 18,
+        "sentinel_percent": 2.5,
+        "actual_nan_count": 0,
+        "missing_count": 18,
+        "missing_percent": 2.5,
+        "valid_observation_count": 702
+      },
+      {
+        "month": "2004-10",
+        "column": "RH",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-11",
+        "column": "RH",
+        "row_count": 720,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 720
+      },
+      {
+        "month": "2004-12",
+        "column": "RH",
+        "row_count": 744,
+        "sentinel_count": 80,
+        "sentinel_percent": 10.75268817204301,
+        "actual_nan_count": 0,
+        "missing_count": 80,
+        "missing_percent": 10.75268817204301,
+        "valid_observation_count": 664
+      },
+      {
+        "month": "2005-01",
+        "column": "RH",
+        "row_count": 744,
+        "sentinel_count": 61,
+        "sentinel_percent": 8.198924731182796,
+        "actual_nan_count": 0,
+        "missing_count": 61,
+        "missing_percent": 8.198924731182796,
+        "valid_observation_count": 683
+      },
+      {
+        "month": "2005-02",
+        "column": "RH",
+        "row_count": 672,
+        "sentinel_count": 76,
+        "sentinel_percent": 11.30952380952381,
+        "actual_nan_count": 0,
+        "missing_count": 76,
+        "missing_percent": 11.30952380952381,
+        "valid_observation_count": 596
+      },
+      {
+        "month": "2005-03",
+        "column": "RH",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2005-04",
+        "column": "RH",
+        "row_count": 87,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 87
+      },
+      {
+        "month": "2004-03",
+        "column": "AH",
+        "row_count": 510,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 510
+      },
+      {
+        "month": "2004-04",
+        "column": "AH",
+        "row_count": 720,
+        "sentinel_count": 27,
+        "sentinel_percent": 3.75,
+        "actual_nan_count": 0,
+        "missing_count": 27,
+        "missing_percent": 3.75,
+        "valid_observation_count": 693
+      },
+      {
+        "month": "2004-05",
+        "column": "AH",
+        "row_count": 744,
+        "sentinel_count": 14,
+        "sentinel_percent": 1.881720430107527,
+        "actual_nan_count": 0,
+        "missing_count": 14,
+        "missing_percent": 1.881720430107527,
+        "valid_observation_count": 730
+      },
+      {
+        "month": "2004-06",
+        "column": "AH",
+        "row_count": 720,
+        "sentinel_count": 38,
+        "sentinel_percent": 5.277777777777778,
+        "actual_nan_count": 0,
+        "missing_count": 38,
+        "missing_percent": 5.277777777777778,
+        "valid_observation_count": 682
+      },
+      {
+        "month": "2004-07",
+        "column": "AH",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-08",
+        "column": "AH",
+        "row_count": 744,
+        "sentinel_count": 49,
+        "sentinel_percent": 6.586021505376344,
+        "actual_nan_count": 0,
+        "missing_count": 49,
+        "missing_percent": 6.586021505376344,
+        "valid_observation_count": 695
+      },
+      {
+        "month": "2004-09",
+        "column": "AH",
+        "row_count": 720,
+        "sentinel_count": 18,
+        "sentinel_percent": 2.5,
+        "actual_nan_count": 0,
+        "missing_count": 18,
+        "missing_percent": 2.5,
+        "valid_observation_count": 702
+      },
+      {
+        "month": "2004-10",
+        "column": "AH",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2004-11",
+        "column": "AH",
+        "row_count": 720,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 720
+      },
+      {
+        "month": "2004-12",
+        "column": "AH",
+        "row_count": 744,
+        "sentinel_count": 80,
+        "sentinel_percent": 10.75268817204301,
+        "actual_nan_count": 0,
+        "missing_count": 80,
+        "missing_percent": 10.75268817204301,
+        "valid_observation_count": 664
+      },
+      {
+        "month": "2005-01",
+        "column": "AH",
+        "row_count": 744,
+        "sentinel_count": 61,
+        "sentinel_percent": 8.198924731182796,
+        "actual_nan_count": 0,
+        "missing_count": 61,
+        "missing_percent": 8.198924731182796,
+        "valid_observation_count": 683
+      },
+      {
+        "month": "2005-02",
+        "column": "AH",
+        "row_count": 672,
+        "sentinel_count": 76,
+        "sentinel_percent": 11.30952380952381,
+        "actual_nan_count": 0,
+        "missing_count": 76,
+        "missing_percent": 11.30952380952381,
+        "valid_observation_count": 596
+      },
+      {
+        "month": "2005-03",
+        "column": "AH",
+        "row_count": 744,
+        "sentinel_count": 1,
+        "sentinel_percent": 0.13440860215053765,
+        "actual_nan_count": 0,
+        "missing_count": 1,
+        "missing_percent": 0.13440860215053765,
+        "valid_observation_count": 743
+      },
+      {
+        "month": "2005-04",
+        "column": "AH",
+        "row_count": 87,
+        "sentinel_count": 0,
+        "sentinel_percent": 0.0,
+        "actual_nan_count": 0,
+        "missing_count": 0,
+        "missing_percent": 0.0,
+        "valid_observation_count": 87
+      }
+    ],
+    "c6h6_s2_timestamp_overlap": {
+      "c6h6_missing_timestamps": 366,
+      "s2_missing_timestamps": 366,
+      "shared_missing_timestamps": 366,
+      "missing_only_in_c6h6": 0,
+      "missing_only_in_s2": 0,
+      "sets_are_identical": true
+    },
+    "reference_and_sensor_pattern_comparison": [
+      {
+        "column": "CO(GT)",
+        "missing_timestamps": 1683,
+        "shared_with_c6h6_missing": 36,
+        "identical_to_c6h6_missing_set": false,
+        "shared_with_s2_missing": 36,
+        "identical_to_s2_missing_set": false
+      },
+      {
+        "column": "NMHC(GT)",
+        "missing_timestamps": 8443,
+        "shared_with_c6h6_missing": 339,
+        "identical_to_c6h6_missing_set": false,
+        "shared_with_s2_missing": 339,
+        "identical_to_s2_missing_set": false
+      },
+      {
+        "column": "NOx(GT)",
+        "missing_timestamps": 1639,
+        "shared_with_c6h6_missing": 44,
+        "identical_to_c6h6_missing_set": false,
+        "shared_with_s2_missing": 44,
+        "identical_to_s2_missing_set": false
+      },
+      {
+        "column": "NO2(GT)",
+        "missing_timestamps": 1642,
+        "shared_with_c6h6_missing": 44,
+        "identical_to_c6h6_missing_set": false,
+        "shared_with_s2_missing": 44,
+        "identical_to_s2_missing_set": false
+      },
+      {
+        "column": "PT08.S1(CO)",
+        "missing_timestamps": 366,
+        "shared_with_c6h6_missing": 366,
+        "identical_to_c6h6_missing_set": true,
+        "shared_with_s2_missing": 366,
+        "identical_to_s2_missing_set": true
+      },
+      {
+        "column": "PT08.S2(NMHC)",
+        "missing_timestamps": 366,
+        "shared_with_c6h6_missing": 366,
+        "identical_to_c6h6_missing_set": true,
+        "shared_with_s2_missing": 366,
+        "identical_to_s2_missing_set": true
+      },
+      {
+        "column": "PT08.S3(NOx)",
+        "missing_timestamps": 366,
+        "shared_with_c6h6_missing": 366,
+        "identical_to_c6h6_missing_set": true,
+        "shared_with_s2_missing": 366,
+        "identical_to_s2_missing_set": true
+      },
+      {
+        "column": "PT08.S4(NO2)",
+        "missing_timestamps": 366,
+        "shared_with_c6h6_missing": 366,
+        "identical_to_c6h6_missing_set": true,
+        "shared_with_s2_missing": 366,
+        "identical_to_s2_missing_set": true
+      },
+      {
+        "column": "PT08.S5(O3)",
+        "missing_timestamps": 366,
+        "shared_with_c6h6_missing": 366,
+        "identical_to_c6h6_missing_set": true,
+        "shared_with_s2_missing": 366,
+        "identical_to_s2_missing_set": true
+      }
+    ]
+  },
+  "relationships": {
+    "c6h6_s2": {
+      "reference_column": "C6H6(GT)",
+      "sensor_column": "PT08.S2(NMHC)",
+      "jointly_valid_observations": 8991,
+      "pearson": 0.9819620292518844,
+      "spearman": 1.0,
+      "distinct_reference_values": 3772,
+      "distinct_sensor_values": 3772,
+      "repeated_sensor_value_groups": 2363,
+      "observations_in_repeated_sensor_groups": 7582,
+      "repeated_sensor_groups_mapping_to_multiple_reference_values": 0,
+      "each_repeated_sensor_value_maps_to_one_reference_value": true,
+      "adjacent_valid_hourly_transitions": 8974,
+      "transitions_where_sensor_increases": 4275,
+      "sensor_increases_while_reference_decreases": 0,
+      "monthly_correlations": [
+        {
+          "month": "2004-03",
+          "jointly_valid_observations": 510,
+          "pearson": 0.9823692513707638,
+          "spearman": 1.0
+        },
+        {
+          "month": "2004-04",
+          "jointly_valid_observations": 693,
+          "pearson": 0.9852164076942603,
+          "spearman": 1.0
+        },
+        {
+          "month": "2004-05",
+          "jointly_valid_observations": 730,
+          "pearson": 0.9834443124814589,
+          "spearman": 0.9999999999999999
+        },
+        {
+          "month": "2004-06",
+          "jointly_valid_observations": 682,
+          "pearson": 0.9863266904522644,
+          "spearman": 1.0
+        },
+        {
+          "month": "2004-07",
+          "jointly_valid_observations": 743,
+          "pearson": 0.9883508545502167,
+          "spearman": 1.0
+        },
+        {
+          "month": "2004-08",
+          "jointly_valid_observations": 695,
+          "pearson": 0.9866466445988402,
+          "spearman": 1.0
+        },
+        {
+          "month": "2004-09",
+          "jointly_valid_observations": 702,
+          "pearson": 0.9868477544612018,
+          "spearman": 1.0
+        },
+        {
+          "month": "2004-10",
+          "jointly_valid_observations": 743,
+          "pearson": 0.9858387420064594,
+          "spearman": 0.9999999999999999
+        },
+        {
+          "month": "2004-11",
+          "jointly_valid_observations": 720,
+          "pearson": 0.9776211952924259,
+          "spearman": 1.0
+        },
+        {
+          "month": "2004-12",
+          "jointly_valid_observations": 664,
+          "pearson": 0.9803549618662998,
+          "spearman": 1.0
+        },
+        {
+          "month": "2005-01",
+          "jointly_valid_observations": 683,
+          "pearson": 0.9817648517291725,
+          "spearman": 1.0
+        },
+        {
+          "month": "2005-02",
+          "jointly_valid_observations": 596,
+          "pearson": 0.9812273203961659,
+          "spearman": 1.0
+        },
+        {
+          "month": "2005-03",
+          "jointly_valid_observations": 743,
+          "pearson": 0.9840408026145379,
+          "spearman": 1.0
+        },
+        {
+          "month": "2005-04",
+          "jointly_valid_observations": 87,
+          "pearson": 0.9814969179431183,
+          "spearman": 0.9999999999999999
+        }
+      ]
+    },
+    "co_s1": {
+      "reference_column": "CO(GT)",
+      "sensor_column": "PT08.S1(CO)",
+      "jointly_valid_observations": 7344,
+      "pearson": 0.8792916610144303,
+      "spearman": 0.8794182298303687,
+      "distinct_reference_values": 94,
+      "distinct_sensor_values": 3037,
+      "repeated_sensor_value_groups": 1870,
+      "observations_in_repeated_sensor_groups": 6177,
+      "repeated_sensor_groups_mapping_to_multiple_reference_values": 1838,
+      "each_repeated_sensor_value_maps_to_one_reference_value": false,
+      "adjacent_valid_hourly_transitions": 7148,
+      "transitions_where_sensor_increases": 3434,
+      "sensor_increases_while_reference_decreases": 322,
+      "monthly_correlations": [
+        {
+          "month": "2004-03",
+          "jointly_valid_observations": 492,
+          "pearson": 0.9285231612590196,
+          "spearman": 0.9283119260529924
+        },
+        {
+          "month": "2004-04",
+          "jointly_valid_observations": 468,
+          "pearson": 0.9465139126673411,
+          "spearman": 0.9525742054634486
+        },
+        {
+          "month": "2004-05",
+          "jointly_valid_observations": 592,
+          "pearson": 0.9102487617453577,
+          "spearman": 0.9045733608268534
+        },
+        {
+          "month": "2004-06",
+          "jointly_valid_observations": 607,
+          "pearson": 0.9062004584412356,
+          "spearman": 0.9123151669670655
+        },
+        {
+          "month": "2004-07",
+          "jointly_valid_observations": 558,
+          "pearson": 0.8652612165653965,
+          "spearman": 0.8813818707023412
+        },
+        {
+          "month": "2004-08",
+          "jointly_valid_observations": 428,
+          "pearson": 0.8549241026676399,
+          "spearman": 0.8574981466368864
+        },
+        {
+          "month": "2004-09",
+          "jointly_valid_observations": 555,
+          "pearson": 0.9350009108285137,
+          "spearman": 0.94457675101275
+        },
+        {
+          "month": "2004-10",
+          "jointly_valid_observations": 392,
+          "pearson": 0.9401290605635673,
+          "spearman": 0.9509947806826535
+        },
+        {
+          "month": "2004-11",
+          "jointly_valid_observations": 679,
+          "pearson": 0.9045740714245702,
+          "spearman": 0.9087272209839362
+        },
+        {
+          "month": "2004-12",
+          "jointly_valid_observations": 561,
+          "pearson": 0.891249416962505,
+          "spearman": 0.8789378214898378
+        },
+        {
+          "month": "2005-01",
+          "jointly_valid_observations": 616,
+          "pearson": 0.84342732173683,
+          "spearman": 0.8438588150735865
+        },
+        {
+          "month": "2005-02",
+          "jointly_valid_observations": 588,
+          "pearson": 0.855025567017301,
+          "spearman": 0.8629493755146423
+        },
+        {
+          "month": "2005-03",
+          "jointly_valid_observations": 723,
+          "pearson": 0.8438375952341606,
+          "spearman": 0.8246809000094261
+        },
+        {
+          "month": "2005-04",
+          "jointly_valid_observations": 85,
+          "pearson": 0.9145814152404003,
+          "spearman": 0.8133826642281874
+        }
+      ]
+    }
+  },
+  "descriptive_statistics": {
+    "C6H6(GT)": {
+      "count": 8991,
+      "mean": 10.082993455078686,
+      "standard_deviation_sample": 7.449639864092473,
+      "minimum": 0.14904773883376646,
+      "q25": 4.436941915431051,
+      "median": 8.239851353044795,
+      "q75": 13.988477707942032,
+      "maximum": 63.74147644829163
+    },
+    "PT08.S2(NMHC)": {
+      "count": 8991,
+      "mean": 939.0292051310571,
+      "standard_deviation_sample": 266.82900027546646,
+      "minimum": 383.25,
+      "q25": 734.375,
+      "median": 909.0,
+      "q75": 1116.25,
+      "maximum": 2214.0
+    },
+    "PT08.S1(CO)": {
+      "count": 8991,
+      "mean": 1099.7078560041523,
+      "standard_deviation_sample": 217.0845706281188,
+      "minimum": 647.25,
+      "q25": 936.75,
+      "median": 1063.0,
+      "q75": 1231.25,
+      "maximum": 2039.75
+    }
+  },
+  "calculation_definitions": {
+    "missing": "-200 ve gerçek NaN eksik kabul edilir; geçerli sayım her ikisini de dışlar.",
+    "correlations": "Pearson ve Spearman, iki sütunda da geçerli gözlemlerle hesaplanır; -200 dışlanır.",
+    "repeated_sensor_groups": "Birden fazla ortak geçerli satırda bulunan sensör değerleri gruplanır; gözlem sayısı bu gruplardaki satırların toplamıdır.",
+    "functional_dependency": "Her tekrarlanan sensör değeri için farklı referans değerleri sayılır; bu zamansal bir test değildir.",
+    "temporal_transitions": "Kaynakta ardışık satırlar arasında timestamp farkı tam bir saat olan ve iki uçtaki dört ölçümü de geçerli çiftler; artış/azalış katı eşitsizlikle belirlenir.",
+    "monthly_correlations": "Pearson ve Spearman, timestamp takvim ayına göre gruplanmış ortak geçerli gözlemlerle yeniden hesaplanır.",
+    "timestamp_frequency": "Ardışık geçerli timestamp'ler arasındaki pozitif farkların modu. Düzensiz aralıklar bu moddan farklıdır. Pozitif boşluklardaki eksik aralıklar, modal frekansa göre atlanan zaman dilimlerinin sayısıdır.",
+    "descriptive_statistics": "-200 ve NaN çıkarılır; standart sapma örnek standart sapmasıdır (ddof=1).",
+    "missing_timestamp_overlap": "Bir sütun için değer -200 veya NaN ise satır timestamp'i eksik sayılır; kümeler satır indeksine değil timestamp değerlerine göre karşılaştırılır."
+  },
+  "warnings_and_limitations": [
+    "Güçlü korelasyon veya fonksiyonel bağımlılık, değerlerden hangisinin fiziksel olarak ölçüldüğünü, diğer sütundan hesaplandığını ya da ortak bir işlem hattından geldiğini belirlemez.",
+    "Bu denetim sızıntının yönünü kanıtlamaz. Ölçüm kökeni yetkili veri dokümantasyonu veya edinim kayıtlarıyla doğrulanmalıdır.",
+    "Aylık sonuçlar betimseldir; zamansal otokorelasyonu veya korelasyon kestirimlerinin belirsizliğini hesaba katmaz.",
+    "Tarihsel değerler yalnızca karşılaştırma referansıdır; hesaplanan güncel değerler çalışma anında Excel dosyasından üretilir."
+  ],
+  "scientific_interpretation": {
+    "observed_evidence": [
+      "İkili ilişki, tekrar eden değer eşleşmesi, zamansal geçiş ve eksik zaman örtüşmesi bu çalışma kitabında gözlenen örüntülerdir.",
+      "CO-S1 sonucu kontrol karşılaştırmasıdır; çiftlerden herhangi birinin bağımsız olduğunu kanıtlamaz."
+    ],
+    "unverified_hypotheses": [
+      "C6H6(GT), PT08.S2(NMHC) ile güçlü ilişki gösteren bağımsız bir referans ölçümü olabilir.",
+      "C6H6(GT), PT08.S2(NMHC) değerinden türetilmiş olabilir veya iki sütun ortak bir ölçüm/işlem kaynağını paylaşabilir."
+    ]
+  },
+  "historical_comparison": [
+    {
+      "metric": "row_count",
+      "historical_reference": 9357,
+      "calculated_value": 9357,
+      "difference": 0.0,
+      "matches_within_tolerance": true,
+      "tolerance": 0
+    },
+    {
+      "metric": "column_count",
+      "historical_reference": 15,
+      "calculated_value": 15,
+      "difference": 0.0,
+      "matches_within_tolerance": true,
+      "tolerance": 0
+    },
+    {
+      "metric": "c6h6_s2_jointly_valid",
+      "historical_reference": 8991,
+      "calculated_value": 8991,
+      "difference": 0.0,
+      "matches_within_tolerance": true,
+      "tolerance": 0
+    },
+    {
+      "metric": "c6h6_s2_pearson",
+      "historical_reference": 0.981962,
+      "calculated_value": 0.9819620292518844,
+      "difference": 2.9251884359204894e-08,
+      "matches_within_tolerance": true,
+      "tolerance": 1e-06
+    },
+    {
+      "metric": "c6h6_s2_spearman",
+      "historical_reference": 1.0,
+      "calculated_value": 1.0,
+      "difference": 0.0,
+      "matches_within_tolerance": true,
+      "tolerance": 1e-06
+    },
+    {
+      "metric": "c6h6_missing",
+      "historical_reference": 366,
+      "calculated_value": 366,
+      "difference": 0.0,
+      "matches_within_tolerance": true,
+      "tolerance": 0
+    },
+    {
+      "metric": "s2_missing",
+      "historical_reference": 366,
+      "calculated_value": 366,
+      "difference": 0.0,
+      "matches_within_tolerance": true,
+      "tolerance": 0
+    },
+    {
+      "metric": "c6h6_s2_repeated_group_observations",
+      "historical_reference": 7582,
+      "calculated_value": 7582,
+      "difference": 0.0,
+      "matches_within_tolerance": true,
+      "tolerance": 0
+    },
+    {
+      "metric": "co_s1_pearson",
+      "historical_reference": 0.879292,
+      "calculated_value": 0.8792916610144303,
+      "difference": -3.389855696145361e-07,
+      "matches_within_tolerance": true,
+      "tolerance": 1e-06
+    },
+    {
+      "metric": "co_s1_spearman",
+      "historical_reference": 0.879418,
+      "calculated_value": 0.8794182298303687,
+      "difference": 2.2983036862544992e-07,
+      "matches_within_tolerance": true,
+      "tolerance": 1e-06
+    }
+  ]
+}

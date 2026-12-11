@@ -1,0 +1,5 @@
+﻿comparison,FRAPPE evidence,UCI model requirement,status
+Independent benzene reference,Co-located PTR-QMS Benz / Benzene_ppbv; paired in prior CompleteData.mat review and documented in README,"C6H6(GT), µg/m³",Reference exists; absolute errors require a documented ppbv conversion.
+Low-cost sensor identity,Figaro TGS2600/TGS2602; Fig1r/Fig2r normalized resistance and Fig1v/Fig2v voltage,"PT08.S1(CO), PT08.S3(NOx), PT08.S4(NO2), PT08.S5(O3), T, RH",Input schema incompatible: no verified one-to-one equivalent for the four PT08 channels.
+Environmental inputs,"Temp, RH, AH measured on U-Pod/platform",T and RH alongside four specified PT08 channels,T/RH are conceptually related but cannot substitute for the four PT08 inputs; AH is not in D2.
+Time matching,NASA R0 Mid_UTC; Mendeley Time is UTC/GMT; article documents nearest-minute matching and 5-minute aggregation,Same six inputs and timestamps required by the UCI-trained models,"FRAPPE sensor/reference pairing is suitable within the study, but does not provide UCI-equivalent input rows."

@@ -285,6 +285,8 @@ class DatasetSplit:
     validation_end: datetime | pd.Timestamp
     target_column: str
     rows_before_split: int
+    embargo_hours: int = 0
+    excluded_rows: int = 0
 
     def __post_init__(self) -> None:
         """Bölümleri, sınırları, satır toplamını ve tarih aralıklarını doğrular."""
@@ -303,6 +305,12 @@ class DatasetSplit:
         if not isinstance(self.target_column, str) or not self.target_column.strip():
             raise ValueError("target_column boş olmayan bir string olmalıdır")
         if (
+            isinstance(self.embargo_hours, bool)
+            or not isinstance(self.embargo_hours, int)
+            or self.embargo_hours < 0
+        ):
+            raise ValueError("embargo_hours sıfır veya pozitif bir tam sayı olmalıdır")
+        if (
             isinstance(self.rows_before_split, bool)
             or not isinstance(self.rows_before_split, int)
             or self.rows_before_split <= 0
@@ -310,9 +318,16 @@ class DatasetSplit:
             raise ValueError(
                 "rows_before_split pozitif bir tam sayı olmalıdır"
             )
-        if self.total_rows != self.rows_before_split:
+        if (
+            isinstance(self.excluded_rows, bool)
+            or not isinstance(self.excluded_rows, int)
+            or self.excluded_rows < 0
+        ):
+            raise ValueError("excluded_rows sıfır veya pozitif bir tam sayı olmalıdır")
+        if self.total_rows + self.excluded_rows != self.rows_before_split:
             raise ValueError(
-                "Bölüm toplam satır sayısı rows_before_split ile eşleşmiyor"
+                "Bölüm toplamı ve dışlanan satırlar rows_before_split ile "
+                "eşleşmiyor"
             )
 
         boundary_times = [
@@ -332,19 +347,20 @@ class DatasetSplit:
         _ensure_same_timezone(normalized_boundaries, "Bölümler ve sınırlar")
         if not self.train.end_timestamp < train_end:
             raise ValueError("Training bitişi train_end sınırından önce olmalıdır")
-        if not self.validation.start_timestamp >= train_end:
+        embargo = pd.Timedelta(hours=self.embargo_hours)
+        if not self.validation.start_timestamp >= train_end + embargo:
             raise ValueError(
-                "Validation başlangıcı train_end sınırında veya sonrasında "
-                "olmalıdır"
+                "Validation başlangıcı train_end ve embargo aralığından "
+                "sonra veya bu sınırda olmalıdır"
             )
         if not self.validation.end_timestamp < validation_end:
             raise ValueError(
                 "Validation bitişi validation_end sınırından önce olmalıdır"
             )
-        if not self.test.start_timestamp >= validation_end:
+        if not self.test.start_timestamp >= validation_end + embargo:
             raise ValueError(
-                "Test başlangıcı validation_end sınırında veya sonrasında "
-                "olmalıdır"
+                "Test başlangıcı validation_end ve embargo aralığından "
+                "sonra veya bu sınırda olmalıdır"
             )
 
     @property
@@ -357,18 +373,25 @@ def split_dataset(
     prepared_dataset: PreparedDataset,
     train_end: datetime | pd.Timestamp,
     validation_end: datetime | pd.Timestamp,
+    *,
+    embargo_hours: int = 0,
+    start_timestamp: datetime | pd.Timestamp | None = None,
+    end_timestamp_exclusive: datetime | pd.Timestamp | None = None,
 ) -> DatasetSplit:
     """Hazırlanmış veriyi açık sınırlarla, satır sırasını koruyarak böler.
 
     Training ``timestamp < train_end``, validation
-    ``train_end <= timestamp < validation_end``, test ise
-    ``timestamp >= validation_end`` koşuluyla seçilir. Hiçbir satır
-    sıralanmaz, karıştırılmaz veya kaybedilmez.
+    ``train_end + embargo <= timestamp < validation_end`` ve test
+    ``timestamp >= validation_end + embargo`` koşuluyla seçilir. Varsayılan
+    sıfır saat embargo mevcut split davranışını korur. Embargo aralıklarındaki
+    gözlemler hiçbir bölüme atanmaz. Hiçbir satır sıralanmaz veya karıştırılmaz.
 
     Args:
         prepared_dataset: preparation modülünden gelen hazırlanmış veri.
         train_end: Validation başlangıç sınırı.
         validation_end: Test başlangıç sınırı.
+        embargo_hours: Train/validation ve validation/test sınırlarının her
+            birinde dışarıda bırakılacak saat sayısı; varsayılanı sıfırdır.
 
     Returns:
         Bağımsız kopyalardan oluşan üç doğrulanmış kronolojik bölüm.
@@ -399,6 +422,12 @@ def split_dataset(
     if len(prepared_dataset.X) == 0:
         raise ValueError("Bölünecek PreparedDataset boş olamaz")
     if (
+        isinstance(embargo_hours, bool)
+        or not isinstance(embargo_hours, int)
+        or embargo_hours < 0
+    ):
+        raise ValueError("embargo_hours sıfır veya pozitif bir tam sayı olmalıdır")
+    if (
         isinstance(prepared_dataset.output_rows, bool)
         or not isinstance(prepared_dataset.output_rows, int)
         or prepared_dataset.output_rows != len(prepared_dataset.X)
@@ -407,16 +436,48 @@ def split_dataset(
 
     train_boundary = _boundary_timestamp(train_end, "train_end")
     validation_boundary = _boundary_timestamp(validation_end, "validation_end")
+    range_start = (
+        _boundary_timestamp(start_timestamp, "start_timestamp")
+        if start_timestamp is not None
+        else None
+    )
+    range_end = (
+        _boundary_timestamp(end_timestamp_exclusive, "end_timestamp_exclusive")
+        if end_timestamp_exclusive is not None
+        else None
+    )
+    embargo = pd.Timedelta(hours=embargo_hours)
     _ensure_same_timezone(
-        [train_boundary, validation_boundary], "Bölme sınırlarının"
+        [
+            value
+            for value in (range_start, train_boundary, validation_boundary, range_end)
+            if value is not None
+        ],
+        "Bölme sınırlarının",
     )
     if train_boundary >= validation_boundary:
         raise ValueError("train_end, validation_end değerinden küçük olmalıdır")
+    if range_start is not None and range_end is not None and range_start >= range_end:
+        raise ValueError(
+            "start_timestamp, end_timestamp_exclusive değerinden küçük olmalıdır"
+        )
 
     timestamps = _metadata_timestamps(prepared_dataset.metadata)
     _validate_strictly_increasing(timestamps)
     _ensure_same_timezone(
-        [*timestamps, train_boundary, validation_boundary],
+        [
+            *timestamps,
+            *(
+                value
+                for value in (
+                    range_start,
+                    train_boundary,
+                    validation_boundary,
+                    range_end,
+                )
+                if value is not None
+            ),
+        ],
         "Veri timestamp değerleri ve bölme sınırları",
     )
 
@@ -424,16 +485,22 @@ def split_dataset(
         position
         for position, timestamp in enumerate(timestamps)
         if timestamp < train_boundary
+        and (range_start is None or timestamp >= range_start)
+        and (range_end is None or timestamp < range_end)
     ]
     validation_positions = [
         position
         for position, timestamp in enumerate(timestamps)
-        if train_boundary <= timestamp < validation_boundary
+        if train_boundary + embargo <= timestamp < validation_boundary
+        and (range_start is None or timestamp >= range_start)
+        and (range_end is None or timestamp < range_end)
     ]
     test_positions = [
         position
         for position, timestamp in enumerate(timestamps)
-        if timestamp >= validation_boundary
+        if timestamp >= validation_boundary + embargo
+        and (range_start is None or timestamp >= range_start)
+        and (range_end is None or timestamp < range_end)
     ]
     partitions = (
         ("training", train_positions),
@@ -463,7 +530,14 @@ def split_dataset(
         validation_end=validation_boundary,
         target_column=prepared_dataset.target_column,
         rows_before_split=len(prepared_dataset.X),
+        embargo_hours=embargo_hours,
+        excluded_rows=(
+            len(prepared_dataset.X)
+            - len(train_positions)
+            - len(validation_positions)
+            - len(test_positions)
+        ),
     )
-    if split.total_rows != len(prepared_dataset.X):
-        raise RuntimeError("Bölme sonrası satır sayısı korunmadı")
+    if split.total_rows + split.excluded_rows != len(prepared_dataset.X):
+        raise RuntimeError("Bölme sonrası satır sayısı ve embargo kaybı tutarsız")
     return split

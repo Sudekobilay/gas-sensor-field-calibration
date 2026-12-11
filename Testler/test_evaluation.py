@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 import torch
 
+from Kaynak_Kodlar import evaluation as evaluation_module
 from Kaynak_Kodlar import pipeline
 from Kaynak_Kodlar.data.loader import EXPECTED_COLUMNS
 from Kaynak_Kodlar.evaluation import (
@@ -19,12 +20,14 @@ from Kaynak_Kodlar.evaluation import (
     compare_evaluations,
     create_diagnostic_figures,
     evaluate_model,
+    evaluate_predictions,
     save_evaluation,
 )
 from Kaynak_Kodlar.metrics.metrics import (
     calculate_r2,
     calculate_regression_metrics,
     calculate_relative_metrics,
+    calculate_spearman,
 )
 from Kaynak_Kodlar.models import MLP, LinearRegression
 from Kaynak_Kodlar.training import TorchTrainer
@@ -57,6 +60,7 @@ def _pipeline_result(
     train_end_hour: int = 4,
     validation_end_hour: int = 8,
     features: list[str] | None = None,
+    allow_c6h6_s2_sensitivity: bool = False,
 ) -> pipeline.PipelineResult:
     source = _source(zero_test_target=zero_test_target)
     monkeypatch.setattr(pipeline, "load_dataset", lambda **_: source.copy(deep=True))
@@ -66,6 +70,7 @@ def _pipeline_result(
         validation_end=datetime(2020, 1, 1, validation_end_hour),
         imputation_strategy="mean",
         feature_columns=features or ["PT08.S1(CO)", "T"],
+        allow_c6h6_s2_sensitivity=allow_c6h6_s2_sensitivity,
         scaling="standard",
     )
 
@@ -165,8 +170,349 @@ def test_evaluation_metrics_match_existing_metric_functions(
         assert row[name] == value
     assert row["model"] == "LinearRegression"
     assert row["target"] == "CO(GT)"
+    assert row["experiment_type"] == "primary"
     assert json.loads(row["features"]) == ["PT08.S1(CO)", "T"]
     assert row["test_observations"] == len(result.X_test)
+
+
+def test_model_independent_sequence_evaluation_and_metrics() -> None:
+    timestamps = pd.date_range("2024-01-01", periods=4, freq="h")
+    actual = np.array([1.0, 2.0, 3.0, 4.0])
+    predicted = np.array([1.5, 2.0, 2.5, 5.0])
+    evaluation = evaluate_predictions(
+        actual,
+        predicted,
+        timestamps=timestamps,
+        observation_ids=[f"obs-{index}" for index in range(4)],
+        target="C6H6(GT)",
+        model_name="SequenceExample",
+        feature_columns=["PT08.S1(CO)", "T"],
+        input_type="sequence",
+        window_length=6,
+        seed=23,
+        configuration={"optimizer": "adam"},
+        training_time=1.25,
+        parameter_count=47,
+        source_file={
+            "repository_relative_path": "Veri_Seti/raw/AirQualityUCI.xlsx",
+            "sha256": "a" * 64,
+        },
+    )
+
+    row = evaluation.metrics.iloc[0]
+    assert evaluation.input_type == "sequence"
+    assert evaluation.window_length == 6
+    assert evaluation.seed == 23
+    assert evaluation.training_time == 1.25
+    assert evaluation.parameter_count == 47
+    assert evaluation.timestamp == tuple(timestamps)
+    np.testing.assert_array_equal(evaluation.y_true, actual)
+    np.testing.assert_array_equal(evaluation.y_pred, predicted)
+    assert row["mae"] == calculate_regression_metrics(actual, predicted)["mae"]
+    assert row["rmse"] == calculate_regression_metrics(actual, predicted)["rmse"]
+    assert row["r2"] == calculate_r2(actual, predicted)
+    assert row["spearman"] == calculate_spearman(actual, predicted)
+    assert evaluation.configuration["supplied_configuration"] == {
+        "optimizer": "adam"
+    }
+    assert evaluation.configuration["target"]["unit"] == "µg/m³"
+    assert evaluation.configuration["source_file"] == {
+        "repository_relative_path": "Veri_Seti/raw/AirQualityUCI.xlsx",
+        "sha256": "a" * 64,
+    }
+
+
+def test_pointwise_evaluation_saves_source_provenance_and_target_unit(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    result = _pipeline_result(monkeypatch, target_column="C6H6(GT)")
+    relative_path = "Veri_Seti/raw/AirQualityUCI.xlsx"
+    digest = "b" * 64
+    result = replace(
+        result,
+        source_relative_path=relative_path,
+        source_sha256=digest,
+    )
+    evaluation = evaluate_model(
+        result,
+        _fit_linear(result),
+        experiment_id="source-metadata",
+    )
+    paths = save_evaluation(evaluation, results_root=tmp_path)
+    saved = json.loads(paths["configuration"].read_text(encoding="utf-8"))
+
+    assert saved["source_file"] == {
+        "repository_relative_path": relative_path,
+        "sha256": digest,
+    }
+    assert saved["target"] == {"column": "C6H6(GT)", "unit": "µg/m³"}
+
+
+def test_save_evaluation_accepts_legacy_configuration_without_source_metadata(
+    tmp_path: Path,
+) -> None:
+    evaluation = evaluate_predictions(
+        [1.0, 2.0, 3.0],
+        [1.1, 1.9, 3.2],
+        timestamps=pd.date_range("2024-01-01", periods=3, freq="h"),
+        observation_ids=["legacy-1", "legacy-2", "legacy-3"],
+        target="CO(GT)",
+        model_name="LegacyEvaluation",
+    )
+    old_configuration = evaluation.configuration
+    old_configuration.pop("source_file")
+    old_evaluation = replace(evaluation, configuration=old_configuration)
+
+    paths = save_evaluation(old_evaluation, results_root=tmp_path)
+
+    saved = json.loads(paths["configuration"].read_text(encoding="utf-8"))
+    assert "source_file" not in saved
+    assert saved["target"] == {"column": "CO(GT)", "unit": None}
+
+
+def test_compare_pointwise_and_sequence_predictions_checks_common_order() -> None:
+    timestamps = pd.date_range("2024-01-01", periods=3, freq="h")
+    common = {
+        "timestamps": timestamps,
+        "observation_ids": ["a", "b", "c"],
+        "target": "C6H6(GT)",
+    }
+    pointwise = evaluate_predictions(
+        [1.0, 2.0, 3.0],
+        [1.1, 2.1, 3.1],
+        model_name="PointwiseExample",
+        input_type="pointwise",
+        **common,
+    )
+    sequence = evaluate_predictions(
+        [1.0, 2.0, 3.0],
+        [1.2, 2.2, 3.2],
+        model_name="SequenceExample",
+        input_type="sequence",
+        window_length=12,
+        **common,
+    )
+
+    comparison = compare_evaluations([pointwise, sequence])
+    assert comparison["model"].tolist() == ["PointwiseExample", "SequenceExample"]
+    assert pointwise.predictions["timestamp"].tolist() == timestamps.tolist()
+
+    altered = sequence.predictions
+    altered.loc[1, "timestamp"] = timestamps[1] + pd.Timedelta(hours=1)
+    with pytest.raises(ValueError, match="same timestamps"):
+        compare_evaluations([pointwise, replace(sequence, predictions=altered)])
+
+    altered = sequence.predictions
+    altered.loc[1, "observation_id"] = "different"
+    with pytest.raises(ValueError, match="same test observation identities"):
+        compare_evaluations([pointwise, replace(sequence, predictions=altered)])
+
+    altered = sequence.predictions
+    altered.loc[1, "actual"] = 99.0
+    with pytest.raises(ValueError, match="actual values differ"):
+        compare_evaluations([pointwise, replace(sequence, predictions=altered)])
+
+
+def test_evaluate_predictions_preserves_signed_mre_and_zero_handling() -> None:
+    timestamps = pd.date_range("2024-02-01", periods=3, freq="h")
+    values = evaluate_predictions(
+        [1.0, 2.0, 4.0],
+        [2.0, 1.0, 4.0],
+        timestamps=timestamps,
+        observation_ids=["a", "b", "c"],
+        target="C6H6(GT)",
+        model_name="Dummy",
+    )
+    assert values.metrics.loc[0, "mre"] == pytest.approx(1.0 / 6.0)
+    assert values.metrics.loc[0, "mape"] == pytest.approx(50.0)
+
+    zero_target = evaluate_predictions(
+        [0.0, 2.0, 4.0],
+        [0.1, 2.0, 4.0],
+        timestamps=timestamps,
+        observation_ids=["a", "b", "c"],
+        target="C6H6(GT)",
+        model_name="Dummy",
+    )
+    assert zero_target.metrics.loc[0, "mre"] == UNDEFINED_METRIC
+    assert zero_target.metrics.loc[0, "mape"] == UNDEFINED_METRIC
+
+
+@pytest.mark.parametrize(
+    ("prediction", "ids", "window_length", "message"),
+    [
+            ([1.0], ["a", "b"], 6, "same number of values"),
+        ([1.0, np.nan], ["a", "b"], 6, "finite"),
+        ([1.0, 2.0], ["a", "a"], 6, "unique"),
+        ([1.0, 2.0], ["a", "b"], 5, "6, 12, or 24"),
+    ],
+)
+def test_evaluate_predictions_rejects_invalid_prediction_metadata(
+    prediction, ids, window_length, message
+) -> None:
+    with pytest.raises((TypeError, ValueError), match=message):
+        evaluate_predictions(
+            [1.0, 2.0],
+            prediction,
+            timestamps=pd.date_range("2024-01-01", periods=2, freq="h"),
+            observation_ids=ids,
+            target="C6H6(GT)",
+            model_name="Dummy",
+            input_type="sequence",
+            window_length=window_length,
+        )
+
+
+@pytest.mark.parametrize(
+    ("actual", "predicted", "timestamp_count", "message"),
+    [
+        ([[1.0, 2.0]], [1.0, 2.0], 2, "one-dimensional"),
+        ([1.0, 2.0], [[1.0], [2.0]], 2, "one-dimensional"),
+        ([1.0], [1.0, 2.0], 2, "same number of values"),
+        ([1.0, np.inf], [1.0, 2.0], 2, "finite"),
+        ([1.0, 2.0], [1.0, np.nan], 2, "finite"),
+        ([1.0, 2.0], [1.0, 2.0], 1, "must align"),
+    ],
+)
+def test_prediction_vectors_are_validated_before_metrics(
+    monkeypatch: pytest.MonkeyPatch,
+    actual,
+    predicted,
+    timestamp_count,
+    message,
+) -> None:
+    monkeypatch.setattr(
+        evaluation_module,
+        "calculate_regression_metrics",
+        lambda *_: pytest.fail("metrics ran before input validation"),
+    )
+    with pytest.raises((TypeError, ValueError), match=message):
+        evaluate_predictions(
+            actual,
+            predicted,
+            timestamps=pd.date_range("2024-01-01", periods=timestamp_count, freq="h"),
+            observation_ids=[f"id-{index}" for index in range(timestamp_count)],
+            target="C6H6(GT)",
+            model_name="Dummy",
+        )
+
+
+def test_prediction_metadata_validation_is_preserved() -> None:
+    timestamps = pd.date_range("2024-01-01", periods=2, freq="h")
+    common = {
+        "y_true": [1.0, 2.0],
+        "y_pred": [1.0, 2.0],
+        "timestamps": timestamps,
+        "observation_ids": ["a", "b"],
+        "target": "C6H6(GT)",
+        "model_name": "Dummy",
+    }
+    with pytest.raises(ValueError, match="target must not appear"):
+        evaluate_predictions(**common, feature_columns=["C6H6(GT)"])
+    with pytest.raises(ValueError, match="chronological order"):
+        evaluate_predictions(**{**common, "timestamps": timestamps[::-1]})
+    with pytest.raises(ValueError, match="observation_ids must be unique"):
+        evaluate_predictions(**{**common, "observation_ids": ["a", "a"]})
+
+
+@pytest.mark.parametrize(
+    ("actual", "predicted", "expected"),
+    [
+        ([1, 1, 2, 3], [5, 5, 7, 8], 1.0),
+        ([1, 1, 2, 3], [8, 8, 7, 5], -1.0),
+    ],
+)
+def test_spearman_handles_ties_and_reversed_order(actual, predicted, expected) -> None:
+    assert calculate_spearman(actual, predicted) == pytest.approx(expected)
+
+
+def test_spearman_constant_input_is_explicitly_undefined() -> None:
+    with pytest.raises(ValueError, match="constant input"):
+        calculate_spearman([1.0, 2.0, 3.0], [4.0, 4.0, 4.0])
+
+    evaluation = evaluate_predictions(
+        [1.0, 2.0, 3.0],
+        [4.0, 4.0, 4.0],
+        timestamps=pd.date_range("2024-01-01", periods=3, freq="h"),
+        observation_ids=["a", "b", "c"],
+        target="C6H6(GT)",
+        model_name="Dummy",
+    )
+    assert evaluation.metrics.loc[0, "spearman"] == UNDEFINED_METRIC
+    assert json.loads(evaluation.metrics.loc[0, "undefined_metrics"])[
+        "spearman"
+    ].endswith("constant input")
+
+
+def test_sensitivity_experiment_type_is_in_metrics_and_saved_csv(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+) -> None:
+    result = _pipeline_result(
+        monkeypatch,
+        target_column="C6H6(GT)",
+        features=["PT08.S2(NMHC)", "T"],
+        allow_c6h6_s2_sensitivity=True,
+    )
+    evaluation = evaluate_model(
+        result, _fit_linear(result), experiment_id="s2-sensitivity"
+    )
+
+    assert evaluation.metrics.loc[0, "experiment_type"] == "c6h6_s2_sensitivity"
+    paths = save_evaluation(evaluation, results_root=tmp_path)
+    saved = pd.read_csv(paths["metrics"])
+    assert "experiment_type" in saved.columns
+    assert saved.loc[0, "experiment_type"] == "c6h6_s2_sensitivity"
+
+
+def test_compare_evaluations_preserves_experiment_type(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    primary_result = _pipeline_result(
+        monkeypatch, target_column="C6H6(GT)", features=["PT08.S1(CO)", "T"]
+    )
+    primary = evaluate_model(
+        primary_result, _fit_linear(primary_result), experiment_id="primary"
+    )
+    sensitivity_result = _pipeline_result(
+        monkeypatch,
+        target_column="C6H6(GT)",
+        features=["PT08.S2(NMHC)", "T"],
+        allow_c6h6_s2_sensitivity=True,
+    )
+    sensitivity = evaluate_model(
+        sensitivity_result,
+        _fit_linear(sensitivity_result),
+        experiment_id="sensitivity",
+    )
+
+    comparison = compare_evaluations([primary, sensitivity])
+
+    assert comparison["experiment_type"].tolist() == [
+        "primary", "c6h6_s2_sensitivity"
+    ]
+
+
+def test_s2_sensitivity_is_recorded_as_a_separate_experiment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source = _source()
+    monkeypatch.setattr(pipeline, "load_dataset", lambda **_: source.copy(deep=True))
+    result = pipeline.run_pipeline(
+        target_column="C6H6(GT)",
+        feature_columns=["PT08.S2(NMHC)", "T"],
+        allow_c6h6_s2_sensitivity=True,
+        train_end=datetime(2020, 1, 1, 4),
+        validation_end=datetime(2020, 1, 1, 8),
+        imputation_strategy="mean",
+        scaling="standard",
+    )
+    evaluation = evaluate_model(result, _fit_linear(result), experiment_id="s2-sensitivity")
+
+    assert result.prepared_dataset.experiment_type == "c6h6_s2_sensitivity"
+    assert evaluation.configuration["experiment_type"] == "c6h6_s2_sensitivity"
+    assert evaluation.configuration["features"] == ["PT08.S2(NMHC)", "T"]
 
 
 def test_evaluation_never_calls_fit_or_trainer_fit_on_test(
@@ -331,7 +677,8 @@ def test_r2_undefined_metrics_are_explicit_and_other_metrics_are_kept(
     assert row["mae"] == 0.0
     assert row["r2"] == UNDEFINED_METRIC
     assert json.loads(row["undefined_metrics"]) == {
-        "r2": "R2 is undefined for a constant target"
+        "r2": "R2 is undefined for a constant target",
+        "spearman": "Spearman correlation is undefined for a constant input",
     }
     assert isinstance(row["mape"], float)
 
@@ -352,7 +699,8 @@ def test_single_test_observation_keeps_metrics_with_undefined_r2(
     assert evaluation.metrics.loc[0, "r2"] == UNDEFINED_METRIC
     assert evaluation.metrics.loc[0, "mae"] >= 0.0
     assert json.loads(evaluation.metrics.loc[0, "undefined_metrics"]) == {
-        "r2": "R2 requires at least two observations"
+        "r2": "R2 requires at least two observations",
+        "spearman": "Spearman correlation requires at least two observations",
     }
 
 
@@ -553,9 +901,12 @@ def test_save_evaluation_writes_csv_json_and_png_without_overwriting(
     )
     metrics_csv = pd.read_csv(paths["metrics"])
     assert metrics_csv.loc[0, "experiment_id"] == "save-check"
+    assert "experiment_type" in metrics_csv.columns
+    assert metrics_csv.loc[0, "experiment_type"] == "primary"
     config_text = paths["configuration"].read_text(encoding="utf-8")
     configuration = json.loads(config_text)
     assert configuration["experiment_id"] == "save-check"
+    assert configuration["experiment_type"] == "primary"
     assert configuration["data_source"]["value"] == "synthetic-workbook.xlsx"
     assert configuration["split"]["partitions"]["test"]["observations"] == 4
     assert len(configuration["test_observation_ids"]) == 4
@@ -572,10 +923,11 @@ def test_save_evaluation_writes_csv_json_and_png_without_overwriting(
         "pytorch",
         "matplotlib",
     }.issubset(configuration["software_versions"])
-    assert list(metrics_csv.columns[:5]) == [
+    assert list(metrics_csv.columns[:6]) == [
         "experiment_id",
         "model",
         "target",
+        "experiment_type",
         "features",
         "test_observations",
     ]

@@ -1,5 +1,7 @@
 """Kaynak_Kodlar.data.loader modülü için yükleme ve şema testleri."""
 
+import hashlib
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -32,9 +34,16 @@ def test_default_path_is_relative_to_loader_location(
     _write_excel(expected_path)
 
     result = loader.load_dataset()
+    source_metadata = loader.dataset_source_metadata()
 
     assert result.columns.tolist() == EXPECTED_COLUMNS
     assert loader._default_dataset_path() == expected_path
+    assert source_metadata["repository_relative_path"] == (
+        "Veri_Seti/raw/AirQualityUCI.xlsx"
+    )
+    assert source_metadata["sha256"] == hashlib.sha256(
+        expected_path.read_bytes()
+    ).hexdigest()
 
 
 def test_successful_excel_load_preserves_values_and_order(tmp_path: Path) -> None:
@@ -45,6 +54,25 @@ def test_successful_excel_load_preserves_values_and_order(tmp_path: Path) -> Non
 
     assert result.columns.tolist() == EXPECTED_COLUMNS
     assert result.iloc[0].tolist() == [7] * len(EXPECTED_COLUMNS)
+
+
+def test_dataset_source_metadata_uses_resolved_path_and_file_sha256(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "user-selected.xlsx"
+    content = b"source workbook bytes for provenance"
+    source.write_bytes(content)
+
+    metadata = loader.dataset_source_metadata(source)
+    repository_root = Path(loader.__file__).resolve().parents[2]
+    expected_relative_path = Path(
+        os.path.relpath(source.resolve(), repository_root)
+    ).as_posix()
+
+    assert metadata == {
+        "repository_relative_path": expected_relative_path,
+        "sha256": hashlib.sha256(content).hexdigest(),
+    }
 
 
 def test_missing_file_raises_file_not_found(tmp_path: Path) -> None:
