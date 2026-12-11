@@ -1,5 +1,7 @@
 """YSA-Projesi için ham AirQualityUCI Excel verisini yükleme yardımcıları."""
 
+import hashlib
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -27,6 +29,29 @@ def _default_dataset_path() -> Path:
     """Döndürür ham Excel dosyasının proje köküne göre varsayılan yolunu."""
     project_root = Path(__file__).resolve().parents[2]
     return project_root / "Veri_Seti" / "raw" / "AirQualityUCI.xlsx"
+
+
+def dataset_source_metadata(path: str | Path | None = None) -> dict[str, str]:
+    """Return repository-relative source path and SHA-256 for the actual file."""
+    source_path = Path(path) if path is not None else _default_dataset_path()
+    try:
+        resolved_path = source_path.resolve(strict=True)
+    except FileNotFoundError as error:
+        raise FileNotFoundError(
+            f"AirQualityUCI Excel dosyası bulunamadı: {source_path}"
+        ) from error
+    if not resolved_path.is_file():
+        raise FileNotFoundError(
+            f"AirQualityUCI Excel dosyası bulunamadı: {resolved_path}"
+        )
+
+    repository_root = Path(__file__).resolve().parents[2]
+    relative_path = Path(os.path.relpath(resolved_path, repository_root)).as_posix()
+    digest = hashlib.sha256()
+    with resolved_path.open("rb") as source_file:
+        for chunk in iter(lambda: source_file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return {"repository_relative_path": relative_path, "sha256": digest.hexdigest()}
 
 
 def _validate_columns(columns: pd.Index) -> None:

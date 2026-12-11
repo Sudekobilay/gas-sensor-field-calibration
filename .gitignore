@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .pytest_cache-*/
+.pytest-tmp*/
 pytest-cache-files-*/
 .mypy_cache/
 .ruff_cache/
@@ -13,8 +14,18 @@ pytest-cache-files-*/
 venv/
 env/
 
+# Environment files
+.env
+.env.*
+!.env.example
+
 # IDE
 .vscode/
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
 
 # Generated experiment outputs
 Deney_Sonuclari/*

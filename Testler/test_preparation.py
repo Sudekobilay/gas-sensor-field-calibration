@@ -24,7 +24,7 @@ def _dataframe(rows: int = 5) -> pd.DataFrame:
     return pd.DataFrame(values, columns=EXPECTED_COLUMNS)
 
 
-def test_prepare_with_co_target_and_default_features() -> None:
+def test_prepare_with_co_target_and_safe_default_features() -> None:
     dataframe = _dataframe()
 
     result = prepare_dataset(dataframe, "CO(GT)")
@@ -32,7 +32,8 @@ def test_prepare_with_co_target_and_default_features() -> None:
     assert isinstance(result, PreparedDataset)
     assert result.target_column == "CO(GT)"
     assert result.X.columns.tolist() == [
-        column for column in MEASUREMENTS if column != "CO(GT)"
+        "PT08.S1(CO)", "PT08.S2(NMHC)", "PT08.S3(NOx)", "PT08.S4(NO2)",
+        "PT08.S5(O3)", "T", "RH", "AH",
     ]
     assert "CO(GT)" not in result.X
     assert result.y.name == "CO(GT)"
@@ -43,9 +44,45 @@ def test_prepare_with_c6h6_target() -> None:
 
     assert result.target_column == "C6H6(GT)"
     assert "C6H6(GT)" not in result.X
-    assert result.X.columns.tolist() == [
-        column for column in MEASUREMENTS if column != "C6H6(GT)"
-    ]
+    assert "PT08.S2(NMHC)" not in result.X
+    assert not set(["CO(GT)", "NMHC(GT)", "NOx(GT)", "NO2(GT)"]) & set(result.X)
+
+
+@pytest.mark.parametrize("reference", ["CO(GT)", "NMHC(GT)", "NOx(GT)", "NO2(GT)"])
+def test_reference_gas_features_are_rejected(reference: str) -> None:
+    with pytest.raises(ValueError, match="Reference gas measurements"):
+        prepare_dataset(_dataframe(), "C6H6(GT)", ["PT08.S1(CO)", reference])
+
+
+def test_c6h6_s2_requires_explicit_sensitivity_opt_in() -> None:
+    with pytest.raises(ValueError, match="controlled sensitivity"):
+        prepare_dataset(_dataframe(), "C6H6(GT)", ["PT08.S2(NMHC)", "T"])
+
+    result = prepare_dataset(
+        _dataframe(), "C6H6(GT)", ["PT08.S2(NMHC)", "T"],
+        allow_c6h6_s2_sensitivity=True,
+    )
+    assert result.X.columns.tolist() == ["PT08.S2(NMHC)", "T"]
+    assert result.experiment_type == "c6h6_s2_sensitivity"
+
+
+def test_sensitivity_opt_in_requires_s2_and_c6h6_target() -> None:
+    with pytest.raises(ValueError, match="explicit PT08.S2"):
+        prepare_dataset(
+            _dataframe(), "C6H6(GT)", ["PT08.S1(CO)"],
+            allow_c6h6_s2_sensitivity=True,
+        )
+    with pytest.raises(ValueError, match="requires target C6H6"):
+        prepare_dataset(
+            _dataframe(), "CO(GT)", ["PT08.S1(CO)"],
+            allow_c6h6_s2_sensitivity=True,
+        )
+
+
+def test_default_feature_selection_is_marked_as_primary() -> None:
+    result = prepare_dataset(_dataframe(), "C6H6(GT)")
+
+    assert result.experiment_type == "primary"
 
 
 def test_custom_features_and_order_are_preserved() -> None:

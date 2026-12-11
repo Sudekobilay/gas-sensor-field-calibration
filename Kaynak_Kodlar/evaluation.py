@@ -20,16 +20,55 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 
 from . import pipeline
+from .data.splitting import _metadata_timestamps
 from .metrics.metrics import (
+    _validate_inputs,
     calculate_r2,
     calculate_regression_metrics,
     calculate_relative_metrics,
+    calculate_spearman,
 )
-from .models import MLP, BaseRegressor, LinearRegression
+from .models import MLP, BaseRegressor, LinearRegression, RBFRegressor
+from .models.rbf import KMEANS_ALGORITHM, KMEANS_N_INIT
 from .training.trainers import TrainingHistory
 
 UNDEFINED_METRIC = "undefined"
-_METRIC_NAMES = ("mae", "mse", "rmse", "bias", "r2", "mre", "std_re", "mape")
+_METRIC_NAMES = (
+    "mae",
+    "mse",
+    "rmse",
+    "bias",
+    "r2",
+    "mre",
+    "std_re",
+    "mape",
+    "spearman",
+)
+_TARGET_UNITS = {"C6H6(GT)": "µg/m³"}
+
+
+def _resolved_target_unit(target: str, supplied_unit: str | None) -> str | None:
+    """Use a documented target unit when the caller did not supply one."""
+    if supplied_unit is not None:
+        return supplied_unit
+    return _TARGET_UNITS.get(target)
+
+
+def _validated_source_file(
+    source_file: Mapping[str, object] | None,
+) -> dict[str, str] | None:
+    """Validate the small provenance record written to experiment metadata."""
+    if source_file is None:
+        return None
+    if not isinstance(source_file, Mapping):
+        raise TypeError("source_file must be a mapping or None")
+    relative_path = source_file.get("repository_relative_path")
+    digest = source_file.get("sha256")
+    if not isinstance(relative_path, str) or not relative_path.strip():
+        raise ValueError("source_file.repository_relative_path must be non-empty")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("source_file.sha256 must be a lowercase SHA-256 digest")
+    return {"repository_relative_path": relative_path, "sha256": digest}
 
 
 def _copy_result_frame(frame: pd.DataFrame) -> pd.DataFrame:
@@ -55,7 +94,12 @@ class EvaluationResult:
     predictions: pd.DataFrame
     metrics: pd.DataFrame
     configuration: dict[str, object]
-    history: TrainingHistory | None
+    history: TrainingHistory | None = None
+    input_type: str = "pointwise"
+    window_length: int | None = None
+    seed: int | None = None
+    training_time: float | None = None
+    parameter_count: int | None = None
 
     def __post_init__(self) -> None:
         """Detach saved results from the mutable objects supplied by callers."""
@@ -89,6 +133,42 @@ class EvaluationResult:
         if name == "configuration":
             return deepcopy(value)
         return value
+
+    @property
+    def target(self) -> str:
+        """Compatibility alias for the target column name."""
+        return self.target_column
+
+    @property
+    def y_true(self) -> np.ndarray:
+        """Return a detached vector of reference values."""
+        return self.predictions["actual"].to_numpy(dtype=np.float64, copy=True)
+
+    @property
+    def y_pred(self) -> np.ndarray:
+        """Return a detached vector of predictions."""
+        return self.predictions["predicted"].to_numpy(dtype=np.float64, copy=True)
+
+    @property
+    def timestamp(self) -> tuple[pd.Timestamp, ...]:
+        """Return ordered evaluation timestamps."""
+        frame = self.predictions
+        if "timestamp" in frame:
+            values = frame["timestamp"].tolist()
+        elif {"Date", "Time"}.issubset(frame.columns):
+            from .data.splitting import _metadata_timestamps
+
+            values = _metadata_timestamps(frame.loc[:, ["Date", "Time"]])
+        else:
+            return ()
+        return tuple(pd.Timestamp(value) for value in values)
+
+    @property
+    def observation_id(self) -> tuple[str, ...]:
+        """Return ordered stable observation identities."""
+        if "observation_id" not in self.predictions:
+            return ()
+        return tuple(self.predictions["observation_id"].tolist())
 
 
 def _json_value(value: object) -> object:
@@ -197,7 +277,32 @@ def _model_configuration(
 
     parameters: dict[str, object] = {}
     history: TrainingHistory | None = None
-    if isinstance(model, LinearRegression):
+    if isinstance(model, RBFRegressor):
+        parameters.update(
+            seed=model.seed,
+            n_centers_candidates=model.n_centers_candidates,
+            width_multiplier_candidates=model.width_multiplier_candidates,
+            alpha_candidates=model.alpha_candidates,
+            selected_n_centers=model.n_centers_,
+            base_width=model.base_width_,
+            selected_sigma=model.sigma_,
+            selected_width_multiplier=model.width_multiplier_,
+            selected_alpha=model.alpha_,
+            kmeans_n_init=KMEANS_N_INIT,
+            kmeans_algorithm=KMEANS_ALGORITHM,
+            center_method="KMeans fitted to train features only",
+            width_formula=(
+                "sigma = width_multiplier * median(nearest-neighbor distances "
+                "among K-Means centers)"
+            ),
+            ridge_objective=(
+                "(1/n) * ||Phi @ w + b - y||^2 + alpha * ||w||^2; "
+                "intercept is unpenalized"
+            ),
+            invalid_candidates=model.invalid_candidates_,
+            trainer_class=type(model.trainer).__name__,
+        )
+    elif isinstance(model, LinearRegression):
         parameters.update(
             fit_intercept=model.fit_intercept,
             rcond=model.rcond,
@@ -217,6 +322,21 @@ def _model_configuration(
             "seed",
             "patience",
             "min_delta",
+            "initial_damping_",
+            "final_damping_",
+            "accepted_steps_",
+            "rejected_steps_",
+            "iterations_",
+            "stop_reason_",
+            "best_validation_step_",
+            "training_time_",
+            "max_iterations",
+            "min_damping",
+            "max_damping",
+            "damping_increase",
+            "damping_decrease",
+            "max_damping_trials",
+            "jacobian_chunk_size",
         )
         parameters["trainer"] = {
             name: getattr(model.trainer, name)
@@ -227,12 +347,222 @@ def _model_configuration(
             name for name in trainer_names if not hasattr(model.trainer, name)
         ]
         history = model.history_
+        trainer = model.trainer
+        if hasattr(trainer, "training_time_"):
+            parameters["training_time"] = trainer.training_time_
+        if hasattr(trainer, "accepted_steps_"):
+            parameters["lm"] = {
+                name: getattr(trainer, name)
+                for name in trainer_names
+                if name.endswith("_") and hasattr(trainer, name)
+            }
     else:
         parameters["configuration_status"] = (
             "No built-in parameter adapter exists for this model class"
         )
     parameters["caller_supplied"] = {} if supplied is None else dict(supplied)
     return parameters, history
+
+
+def evaluate_predictions(
+    y_true: Sequence[float] | np.ndarray,
+    y_pred: Sequence[float] | np.ndarray,
+    *,
+    timestamps: Sequence[object],
+    observation_ids: Sequence[str],
+    target: str,
+    model_name: str,
+    feature_columns: Sequence[str] = (),
+    experiment_id: str | None = None,
+    input_type: str = "pointwise",
+    window_length: int | None = None,
+    seed: int | None = None,
+    configuration: Mapping[str, object] | None = None,
+    training_time: float | None = None,
+    parameter_count: int | None = None,
+    experiment_type: str = "primary",
+    target_unit: str | None = None,
+    source_file: Mapping[str, object] | None = None,
+) -> EvaluationResult:
+    """Evaluate externally produced predictions without fitting or selection.
+
+    This model-independent entry point is shared by pointwise and sequence
+    predictors. The caller supplies ordered timestamps and stable observation
+    IDs; no training, preprocessing, or hyperparameter selection occurs here.
+    """
+    if not isinstance(target, str) or not target.strip():
+        raise ValueError("target must be a non-empty string")
+    if not isinstance(model_name, str) or not model_name.strip():
+        raise ValueError("model_name must be a non-empty string")
+    if not isinstance(input_type, str) or input_type not in {"pointwise", "sequence"}:
+        raise ValueError("input_type must be 'pointwise' or 'sequence'")
+    if input_type == "pointwise" and window_length is not None:
+        raise ValueError("window_length is only valid for sequence inputs")
+    if input_type == "sequence" and window_length not in {6, 12, 24}:
+        raise ValueError("sequence window_length must be 6, 12, or 24")
+    if not isinstance(experiment_type, str) or not experiment_type.strip():
+        raise ValueError("experiment_type must be a non-empty string")
+    if target_unit is not None and (
+        not isinstance(target_unit, str) or not target_unit.strip()
+    ):
+        raise ValueError("target_unit must be a non-empty string or None")
+    target_unit = _resolved_target_unit(target, target_unit)
+    source_file_record = _validated_source_file(source_file)
+    if configuration is not None and not isinstance(configuration, Mapping):
+        raise TypeError("configuration must be a mapping or None")
+    if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
+        raise TypeError("seed must be an integer or None")
+    if parameter_count is not None and (
+        isinstance(parameter_count, bool)
+        or not isinstance(parameter_count, int)
+        or parameter_count < 0
+    ):
+        raise ValueError("parameter_count must be a non-negative integer or None")
+    if training_time is not None and (
+        isinstance(training_time, bool)
+        or not isinstance(training_time, (int, float, np.number))
+        or not np.isfinite(training_time)
+        or training_time < 0
+    ):
+        raise ValueError("training_time must be a finite non-negative number or None")
+    if experiment_id is None:
+        experiment_id = uuid4().hex
+    if not isinstance(experiment_id, str) or not re.fullmatch(
+        r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", experiment_id
+    ):
+        raise ValueError("experiment_id must be a safe 1-80 character identifier")
+
+    if isinstance(timestamps, (str, bytes)) or isinstance(observation_ids, (str, bytes)):
+        raise TypeError("timestamps and observation_ids must be sequences")
+    try:
+        timestamp_values = pd.DatetimeIndex(
+            [pd.Timestamp(value) for value in timestamps]
+        )
+    except (TypeError, ValueError, OverflowError) as error:
+        raise ValueError("timestamps must contain valid datetime values") from error
+    identifiers = tuple(observation_ids)
+    if len(timestamp_values) == 0:
+        raise ValueError("At least one prediction is required")
+    if len(timestamp_values) != len(identifiers):
+        raise ValueError("timestamps and observation_ids must have matching lengths")
+    if timestamp_values.hasnans or timestamp_values.has_duplicates:
+        raise ValueError("timestamps must be valid and unique")
+    if not timestamp_values.is_monotonic_increasing:
+        raise ValueError("timestamps must be in chronological order")
+    if any(not isinstance(value, str) or not value for value in identifiers):
+        raise TypeError("observation_ids must be non-empty strings")
+    if len(set(identifiers)) != len(identifiers):
+        raise ValueError("observation_ids must be unique")
+    features = tuple(feature_columns)
+    if any(not isinstance(value, str) or not value for value in features):
+        raise TypeError("feature_columns must contain non-empty strings")
+    if len(set(features)) != len(features):
+        raise ValueError("feature_columns must not contain duplicates")
+    if target in features:
+        raise ValueError("target must not appear in feature_columns")
+
+    actual, predicted = _validate_inputs(y_true, y_pred)
+    if len(actual) != len(timestamp_values):
+        raise ValueError("timestamps, observation_ids, and predictions must align")
+    metric_values: dict[str, float | str] = calculate_regression_metrics(
+        actual, predicted
+    )
+    undefined_metrics: dict[str, str] = {}
+    if actual.size < 2:
+        metric_values["r2"] = UNDEFINED_METRIC
+        undefined_metrics["r2"] = "R2 requires at least two observations"
+        metric_values["spearman"] = UNDEFINED_METRIC
+        undefined_metrics["spearman"] = (
+            "Spearman correlation requires at least two observations"
+        )
+    else:
+        if np.equal(actual, actual[0]).all():
+            metric_values["r2"] = UNDEFINED_METRIC
+            undefined_metrics["r2"] = "R2 is undefined for a constant target"
+        else:
+            metric_values["r2"] = calculate_r2(actual, predicted)
+        if np.equal(actual, actual[0]).all() or np.equal(
+            predicted, predicted[0]
+        ).all():
+            metric_values["spearman"] = UNDEFINED_METRIC
+            undefined_metrics["spearman"] = (
+                "Spearman correlation is undefined for a constant input"
+            )
+        else:
+            metric_values["spearman"] = calculate_spearman(actual, predicted)
+
+    if np.equal(actual, 0.0).any():
+        reason = "Relative metrics are undefined when y_true contains zero"
+        for name in ("mre", "std_re", "mape"):
+            metric_values[name] = UNDEFINED_METRIC
+            undefined_metrics[name] = reason
+    else:
+        metric_values.update(calculate_relative_metrics(actual, predicted))
+
+    prediction_frame = pd.DataFrame(
+        {
+            "test_position": np.arange(len(actual), dtype=np.int64),
+            "timestamp": timestamp_values,
+            "observation_id": identifiers,
+            "actual": actual,
+            "predicted": predicted,
+            "residual": predicted - actual,
+        }
+    )
+    metric_row: dict[str, object] = {
+        "experiment_id": experiment_id,
+        "model": model_name,
+        "target": target,
+        "experiment_type": experiment_type,
+        "features": json.dumps(list(features), ensure_ascii=False),
+        "test_observations": len(actual),
+        **metric_values,
+        "undefined_metrics": json.dumps(
+            undefined_metrics, ensure_ascii=False, sort_keys=True
+        ),
+        "input_type": input_type,
+        "window_length": window_length,
+        "seed": seed,
+        "training_time": None if training_time is None else float(training_time),
+        "parameter_count": parameter_count,
+    }
+    generated_configuration: dict[str, object] = {
+        "experiment_id": experiment_id,
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "model": {"class": model_name},
+        "target": {"column": target, "unit": target_unit},
+        "source_file": source_file_record,
+        "features": list(features),
+        "experiment_type": experiment_type,
+        "input_type": input_type,
+        "window_length": window_length,
+        "seed": seed,
+        "training_time": None if training_time is None else float(training_time),
+        "parameter_count": parameter_count,
+        "metrics": metric_values,
+        "undefined_metrics": undefined_metrics,
+        "test_observation_ids": list(identifiers),
+        "test_timestamps": [value.isoformat() for value in timestamp_values],
+        "software_versions": _versions(),
+        "supplied_configuration": {} if configuration is None else dict(configuration),
+    }
+    json_configuration = _json_value(generated_configuration)
+    if not isinstance(json_configuration, dict):
+        raise TypeError("Experiment configuration must serialize to a JSON object")
+    return EvaluationResult(
+        experiment_id=experiment_id,
+        model_name=model_name,
+        target_column=target,
+        feature_columns=features,
+        predictions=prediction_frame,
+        metrics=pd.DataFrame([metric_row]),
+        configuration=json_configuration,
+        input_type=input_type,
+        window_length=window_length,
+        seed=seed,
+        training_time=None if training_time is None else float(training_time),
+        parameter_count=parameter_count,
+    )
 
 
 def _versions() -> dict[str, str]:
@@ -282,7 +612,6 @@ def evaluate_model(
         not isinstance(target_unit, str) or not target_unit.strip()
     ):
         raise ValueError("target_unit must be a non-empty string or None")
-
     X_test = result.X_test
     y_test = result.y_test
     metadata = result.metadata_test
@@ -308,6 +637,7 @@ def evaluate_model(
         raise ValueError("PipelineResult test partitions do not match the split")
 
     target = result.prepared_dataset.target_column
+    target_unit = _resolved_target_unit(target, target_unit)
     features = tuple(result.prepared_dataset.X.columns.tolist())
     if target != result.split.target_column:
         raise ValueError("Prepared target and split target do not match")
@@ -324,6 +654,11 @@ def evaluate_model(
         ) from error
     if fitted_features != tuple(X_test.columns.tolist()):
         raise ValueError("Fitted model feature schema does not match test features")
+    evaluation_seed = (
+        model.seed
+        if isinstance(model, RBFRegressor)
+        else getattr(getattr(model, "trainer", None), "seed", None)
+    )
 
     actual = y_test.to_numpy(dtype=np.float64, copy=True)
     predicted = np.asarray(model.predict(X_test), dtype=np.float64)
@@ -362,12 +697,28 @@ def evaluate_model(
     else:
         metric_values.update(calculate_relative_metrics(actual, predicted))
 
+    if actual.size < 2:
+        metric_values["spearman"] = UNDEFINED_METRIC
+        undefined_metrics["spearman"] = (
+            "Spearman correlation requires at least two observations"
+        )
+    elif np.equal(actual, actual[0]).all() or np.equal(
+        predicted, predicted[0]
+    ).all():
+        metric_values["spearman"] = UNDEFINED_METRIC
+        undefined_metrics["spearman"] = (
+            "Spearman correlation is undefined for a constant input"
+        )
+    else:
+        metric_values["spearman"] = calculate_spearman(actual, predicted)
+
     metadata_values = {
         str(column): metadata.iloc[:, position].to_numpy(copy=True)
         for position, column in enumerate(metadata.columns)
     }
     rows: dict[str, object] = {
         "test_position": np.arange(len(X_test), dtype=np.int64),
+        "timestamp": _metadata_timestamps(metadata),
         "observation_id": _observation_ids(
             X_test.index.tolist(), metadata_values, actual.tolist()
         ),
@@ -382,6 +733,7 @@ def evaluate_model(
         "experiment_id": experiment_id,
         "model": type(model).__name__,
         "target": target,
+        "experiment_type": result.prepared_dataset.experiment_type,
         "features": json.dumps(list(features), ensure_ascii=False),
         "test_observations": len(X_test),
         **metric_values,
@@ -389,6 +741,15 @@ def evaluate_model(
             undefined_metrics,
             ensure_ascii=False,
             sort_keys=True,
+        ),
+        "input_type": "pointwise",
+        "window_length": None,
+        "seed": evaluation_seed,
+        "training_time": getattr(getattr(model, "trainer", None), "training_time_", None),
+        "parameter_count": (
+            sum(parameter.numel() for parameter in model.network_.parameters())
+            if isinstance(model, MLP)
+            else None
         ),
     }
     split = result.split
@@ -406,13 +767,34 @@ def evaluate_model(
         "model": {"class": type(model).__name__, "parameters": model_config},
         "target": {"column": target, "unit": target_unit},
         "features": list(features),
+        "experiment_type": result.prepared_dataset.experiment_type,
+        "input_type": "pointwise",
+        "window_length": None,
+        "seed": evaluation_seed,
+        "training_time": getattr(getattr(model, "trainer", None), "training_time_", None),
+        "parameter_count": (
+            sum(parameter.numel() for parameter in model.network_.parameters())
+            if isinstance(model, MLP)
+            else None
+        ),
         "data_source": (
             {"value": str(data_source), "status": "provided"}
             if data_source is not None
             else {
                 "value": None,
-                "status": "unavailable; PipelineResult does not retain source path",
+                "status": "unavailable; no caller-provided source label",
             }
+        ),
+        "source_file": _validated_source_file(
+            (
+                {
+                    "repository_relative_path": result.source_relative_path,
+                    "sha256": result.source_sha256,
+                }
+                if result.source_relative_path is not None
+                and result.source_sha256 is not None
+                else None
+            )
         ),
         "split": {
             "strategy": "chronological timestamp intervals",
@@ -458,6 +840,8 @@ def evaluate_model(
         metrics=pd.DataFrame([metric_row]),
         configuration=json_configuration,
         history=history,
+        input_type="pointwise",
+        seed=evaluation_seed,
     )
 
 
@@ -476,6 +860,9 @@ def compare_evaluations(
     reference = evaluations[0]
     _validate_comparison_record(reference)
     reference_ids = tuple(reference.predictions["observation_id"].tolist())
+    reference_timestamps = reference.timestamp
+    if len(reference_timestamps) != len(reference_ids):
+        raise ValueError("Evaluation timestamps are required for comparison")
     reference_actual = reference.predictions["actual"].to_numpy(dtype=np.float64)
     if len(set(reference_ids)) != len(reference_ids):
         raise ValueError("Evaluation test observation identities must be unique")
@@ -487,6 +874,10 @@ def compare_evaluations(
             raise ValueError(
                 "Evaluations must use the same test observation identities "
                 "in the same order"
+            )
+        if item.timestamp != reference_timestamps:
+            raise ValueError(
+                "Evaluations must use the same timestamps in the same order"
             )
         actual = item.predictions["actual"].to_numpy(dtype=np.float64)
         if not np.array_equal(actual, reference_actual):
@@ -501,6 +892,8 @@ def _validate_comparison_record(evaluation: EvaluationResult) -> None:
         "actual",
     }.issubset(evaluation.predictions.columns):
         raise ValueError("Evaluation predictions lack comparison identity fields")
+    if len(evaluation.timestamp) != len(evaluation.predictions):
+        raise ValueError("Evaluation predictions lack valid timestamps")
     if not isinstance(evaluation.metrics, pd.DataFrame) or len(evaluation.metrics) != 1:
         raise ValueError("Each evaluation must contain exactly one metrics row")
     row = evaluation.metrics.iloc[0]
@@ -508,7 +901,13 @@ def _validate_comparison_record(evaluation: EvaluationResult) -> None:
         "experiment_id": evaluation.experiment_id,
         "model": evaluation.model_name,
         "target": evaluation.target_column,
+        "experiment_type": evaluation.configuration.get("experiment_type"),
         "test_observations": len(evaluation.predictions),
+        "input_type": evaluation.input_type,
+        "window_length": evaluation.window_length,
+        "seed": evaluation.seed,
+        "training_time": evaluation.training_time,
+        "parameter_count": evaluation.parameter_count,
     }
     if any(row.get(name) != value for name, value in expected.items()):
         raise ValueError("Evaluation metrics metadata is inconsistent")

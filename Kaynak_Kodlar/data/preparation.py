@@ -10,6 +10,11 @@ from .loader import EXPECTED_COLUMNS
 _MEASUREMENT_COLUMNS = tuple(
     column for column in EXPECTED_COLUMNS if column not in ("Date", "Time")
 )
+_REFERENCE_GAS_COLUMNS = ("CO(GT)", "NMHC(GT)", "NOx(GT)", "NO2(GT)")
+_DEFAULT_FEATURE_COLUMNS = (
+    "PT08.S1(CO)", "PT08.S2(NMHC)", "PT08.S3(NOx)", "PT08.S4(NO2)",
+    "PT08.S5(O3)", "T", "RH", "AH",
+)
 _MISSING_SUMMARY_COLUMNS = (
     "sentinel_count",
     "nan_count",
@@ -30,6 +35,7 @@ class PreparedDataset:
     input_rows: int
     output_rows: int
     dropped_target_rows: int
+    experiment_type: str = "primary"
 
 
 def _validate_dataframe(dataframe: object) -> None:
@@ -75,6 +81,7 @@ def _validate_dataframe(dataframe: object) -> None:
 def _validate_features(
     target_column: str,
     feature_columns: Sequence[str] | None,
+    allow_c6h6_s2_sensitivity: bool,
 ) -> list[str]:
     """Hedef ve özellik seçimlerini doğrular, özellik sırasını korur."""
     if not isinstance(target_column, str):
@@ -84,9 +91,15 @@ def _validate_features(
             f"target_column sayısal bir ölçüm sütunu olmalıdır: {target_column!r}"
         )
 
+    if not isinstance(allow_c6h6_s2_sensitivity, bool):
+        raise TypeError("allow_c6h6_s2_sensitivity must be a boolean")
     if feature_columns is None:
+        if allow_c6h6_s2_sensitivity:
+            raise ValueError("S2 sensitivity requires an explicit feature_columns list")
         return [
-            column for column in _MEASUREMENT_COLUMNS if column != target_column
+            column for column in _DEFAULT_FEATURE_COLUMNS
+            if column != target_column
+            and not (target_column == "C6H6(GT)" and column == "PT08.S2(NMHC)")
         ]
     if isinstance(feature_columns, (str, bytes)) or not isinstance(
         feature_columns, Sequence
@@ -108,6 +121,26 @@ def _validate_features(
         raise ValueError(f"Geçersiz özellik sütunları: {invalid}")
     if target_column in features:
         raise ValueError("Hedef sütun özellikler arasında bulunamaz")
+    forbidden_reference_columns = [
+        column for column in features if column in _REFERENCE_GAS_COLUMNS
+    ]
+    if forbidden_reference_columns:
+        raise ValueError(
+            "Reference gas measurements cannot be used as features: "
+            f"{forbidden_reference_columns}"
+        )
+    includes_c6h6_s2 = (
+        target_column == "C6H6(GT)" and "PT08.S2(NMHC)" in features
+    )
+    if includes_c6h6_s2 and not allow_c6h6_s2_sensitivity:
+        raise ValueError(
+            "PT08.S2(NMHC) for C6H6(GT) requires "
+            "allow_c6h6_s2_sensitivity=True for a controlled sensitivity experiment"
+        )
+    if allow_c6h6_s2_sensitivity and not includes_c6h6_s2:
+        raise ValueError(
+            "Sensitivity flag requires target C6H6(GT) and explicit PT08.S2(NMHC)"
+        )
     return features
 
 
@@ -115,6 +148,8 @@ def prepare_dataset(
     dataframe: pd.DataFrame,
     target_column: str,
     feature_columns: Sequence[str] | None = None,
+    *,
+    allow_c6h6_s2_sensitivity: bool = False,
 ) -> PreparedDataset:
     """Ham DataFrame'i temizleme/imputasyon yapmadan X, y ve metadata'ya ayırır.
 
@@ -134,7 +169,9 @@ def prepare_dataset(
         ValueError: Şema, hedef/özellik seçimi veya ölçüm değerleri geçersizse.
     """
     _validate_dataframe(dataframe)
-    features = _validate_features(target_column, feature_columns)
+    features = _validate_features(
+        target_column, feature_columns, allow_c6h6_s2_sensitivity
+    )
 
     input_rows = len(dataframe)
     working = dataframe.copy(deep=True)
@@ -176,4 +213,9 @@ def prepare_dataset(
         input_rows=input_rows,
         output_rows=output_rows,
         dropped_target_rows=dropped_target_rows,
+        experiment_type=(
+            "c6h6_s2_sensitivity"
+            if allow_c6h6_s2_sensitivity
+            else "primary"
+        ),
     )

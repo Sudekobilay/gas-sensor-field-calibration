@@ -390,6 +390,46 @@ def calculate_r2(
     return _checked_float("R2", lambda: float(exact_r2))
 
 
+def calculate_spearman(
+    y_true: list[Real] | np.ndarray,
+    y_pred: list[Real] | np.ndarray,
+) -> float:
+    """Return Spearman's rank correlation for paired finite observations.
+
+    At least two observations and non-constant values in both arrays are
+    required. Tied ranks use SciPy's standard average-rank convention.
+    """
+    actual, predicted = _validate_inputs(y_true, y_pred)
+    if actual.size < 2:
+        raise ValueError("Spearman correlation requires at least two observations")
+    if np.equal(actual, actual[0]).all() or np.equal(predicted, predicted[0]).all():
+        raise ValueError("Spearman correlation is undefined for a constant input")
+    def average_ranks(values: np.ndarray) -> np.ndarray:
+        order = np.argsort(values, kind="mergesort")
+        ranks = np.empty(values.size, dtype=np.float64)
+        start = 0
+        while start < values.size:
+            end = start + 1
+            while end < values.size and values[order[end]] == values[order[start]]:
+                end += 1
+            ranks[order[start:end]] = (start + 1 + end) / 2.0
+            start = end
+        return ranks
+
+    actual_ranks = average_ranks(actual)
+    predicted_ranks = average_ranks(predicted)
+    actual_centered = actual_ranks - np.mean(actual_ranks)
+    predicted_centered = predicted_ranks - np.mean(predicted_ranks)
+    denominator = sqrt(
+        float(np.dot(actual_centered, actual_centered))
+        * float(np.dot(predicted_centered, predicted_centered))
+    )
+    result = float(np.dot(actual_centered, predicted_centered) / denominator)
+    if not isfinite(result):
+        raise ValueError("Spearman correlation is not finite")
+    return result
+
+
 def calculate_relative_metrics(
     y_true: list[Real] | np.ndarray,
     y_pred: list[Real] | np.ndarray,

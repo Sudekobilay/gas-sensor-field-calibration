@@ -416,21 +416,30 @@ class TorchTrainer:
         network_factory: Callable[[], nn.Module],
         X_validation: np.ndarray | None = None,
         y_validation: np.ndarray | None = None,
+        input_dimensions: int = 2,
     ) -> nn.Module:
         """Train and return a candidate network; validation only monitors loss.
 
         Training history is committed only after training and best-weight
         restoration complete successfully. The return type remains the fitted
-        network for compatibility with existing trainer callers.
+        network for compatibility with existing trainer callers. Tabular
+        callers use two-dimensional inputs by default; sequence callers may
+        explicitly request three-dimensional inputs.
         """
         if not callable(network_factory):
             raise TypeError("network_factory must be callable")
-        X = self._validated_array(X, "X", dimensions=2)
+        if (
+            isinstance(input_dimensions, bool)
+            or not isinstance(input_dimensions, int)
+            or input_dimensions not in {2, 3}
+        ):
+            raise ValueError("input_dimensions must be 2 or 3")
+        X = self._validated_array(X, "X", dimensions=input_dimensions)
         y = self._validated_array(y, "y", dimensions=1)
         if X.shape[0] == 0:
             raise ValueError("X must contain at least one training example")
-        if X.shape[1] == 0:
-            raise ValueError("X must contain at least one feature")
+        if any(size == 0 for size in X.shape[1:]):
+            raise ValueError("X must contain at least one feature per sample")
         if y.shape[0] == 0:
             raise ValueError("y must contain at least one training target")
         if X.shape[0] != y.shape[0]:
@@ -447,7 +456,7 @@ class TorchTrainer:
             X_validation_values = self._validated_array(
                 X_validation,
                 "X_validation",
-                dimensions=2,
+                dimensions=input_dimensions,
             )
             y_validation_values = self._validated_array(
                 y_validation,
@@ -456,9 +465,13 @@ class TorchTrainer:
             )
             if X_validation_values.shape[0] == 0:
                 raise ValueError("X_validation must contain at least one example")
-            if X_validation_values.shape[1] != X.shape[1]:
+            if X_validation_values.shape[1:] != X.shape[1:]:
+                if input_dimensions == 2:
+                    raise ValueError(
+                        "X_validation feature count must match training X"
+                    )
                 raise ValueError(
-                    "X_validation feature count must match training X"
+                    "X_validation sample shape must match training X"
                 )
             if y_validation_values.shape[0] == 0:
                 raise ValueError("y_validation must contain at least one target")

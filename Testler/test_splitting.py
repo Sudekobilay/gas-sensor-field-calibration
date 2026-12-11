@@ -170,6 +170,39 @@ def test_cutoff_records_belong_to_validation_and_test_once() -> None:
     assert result.total_rows == 6
 
 
+def test_embargo_excludes_boundary_intervals_and_keeps_cutoffs_exclusive() -> None:
+    prepared = _prepared(hours=list(range(8)))
+
+    result = split_dataset(
+        prepared,
+        TRAIN_END,
+        VALIDATION_END,
+        embargo_hours=1,
+    )
+
+    assert result.train.metadata["Time"].tolist() == ["00:00:00", "01:00:00"]
+    assert result.validation.metadata["Time"].tolist() == ["03:00:00"]
+    assert result.test.metadata["Time"].tolist() == [
+        "05:00:00",
+        "06:00:00",
+        "07:00:00",
+    ]
+    assert result.embargo_hours == 1
+    assert result.total_rows == 6
+    assert result.excluded_rows == 2
+
+
+@pytest.mark.parametrize("embargo_hours", [-1, True, 1.5, "48"])
+def test_embargo_hours_must_be_a_non_negative_integer(embargo_hours: object) -> None:
+    with pytest.raises(ValueError, match="embargo_hours"):
+        split_dataset(
+            _prepared(),
+            TRAIN_END,
+            VALIDATION_END,
+            embargo_hours=embargo_hours,  # type: ignore[arg-type]
+        )
+
+
 def test_split_preserves_original_indices_including_duplicates() -> None:
     prepared = _prepared(index=[8, 3, 8, 2, 3, 2])
 
