@@ -1,0 +1,2 @@
+﻿experiment_id,model,target,experiment_type,features,test_observations,mae,mse,rmse,bias,r2,spearman,mre,std_re,mape,undefined_metrics,input_type,window_length,seed,training_time,parameter_count
+d3_uci_seed42_20261211_2w_lstm_seed42,LSTM,C6H6(GT),primary,"[""PT08.S1(CO)"", ""PT08.S3(NOx)"", ""PT08.S4(NO2)"", ""PT08.S5(O3)"", ""T"", ""RH""]",2064,3.937378436877937,20.5184233051152,4.529726625869954,3.6424234666046686,0.534193018706903,0.960596042778945,0.8561659581865355,1.1345600105594384,86.6742988787611,{},sequence,6,42,18.15108389998204,5153

@@ -1,0 +1,2 @@
+﻿experiment_id,model,target,experiment_type,features,test_observations,mae,mse,rmse,bias,r2,mre,std_re,mape,spearman,undefined_metrics,input_type,window_length,seed,training_time,parameter_count
+rbf_airquality_c6h6_primary_seed42_verified,RBFRegressor,C6H6(GT),primary,"[""PT08.S1(CO)"", ""PT08.S3(NOx)"", ""PT08.S4(NO2)"", ""PT08.S5(O3)"", ""T"", ""RH""]",2064,2.323262257500439,8.124802431864815,2.8504039067937046,1.6585648652406004,0.8155516319109044,1.0413368787966288,3.830149407755781,107.66716794508397,0.9159173670648822,{},pointwise,,42,,

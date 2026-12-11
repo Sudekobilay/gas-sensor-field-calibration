@@ -1,0 +1,65 @@
+{
+  "file": "discoveraq-PTRMS-benzene-merge_ground-platteville_20140717_R0_thru20140808.ict",
+  "sha256": "86a1be905a84ab606bef9b7db24c7944d509bbeded162fb8be2157a4a9f926d6",
+  "file_size_bytes": 1411256,
+  "format": "NASA ICARTT .ict; R0 preliminary revision",
+  "header_lines": 38,
+  "format_identifier": 1001,
+  "variable_names": [
+    "Index_number",
+    "JDay",
+    "Start_UTC",
+    "Stop_UTC",
+    "Mid_UTC",
+    "Benzene_ppbv",
+    "Benzene_uncertainty_ppbv"
+  ],
+  "records": 28009,
+  "timestamp_basis": "JDay (2014 day-of-year) + Mid_UTC seconds from 00:00 UTC",
+  "first_timestamp_utc": "2014-07-17T23:40:03",
+  "last_timestamp_utc": "2014-08-08T21:42:37.900000",
+  "unique_composite_timestamps": 28009,
+  "duplicate_composite_timestamps": 0,
+  "adjacent_nonchronological_steps_in_source_order": 1,
+  "sorted_median_step_seconds": 60.5,
+  "sorted_gaps_over_120_seconds": 32,
+  "sorted_gaps_over_300_seconds": 31,
+  "largest_sorted_gap_seconds": 47447.7,
+  "benzene_ppbv": {
+    "valid_finite_count": 28009,
+    "nan_count": 0,
+    "sentinel_counts": {
+      "-9999.0": 0,
+      "-7777.0": 0,
+      "-8888.0": 0
+    },
+    "min": 0.008,
+    "mean": 0.5300498768253061,
+    "median": 0.328,
+    "max": 29.273
+  },
+  "benzene_uncertainty_ppbv": {
+    "valid_finite_count": 28009,
+    "nan_count": 0,
+    "sentinel_counts": {
+      "-9999.0": 0,
+      "-7777.0": 0,
+      "-8888.0": 0
+    },
+    "min": 0.005,
+    "mean": 0.026657038808954266,
+    "median": 0.024,
+    "max": 0.223
+  },
+  "header_qa_qc": {
+    "revision_text": "R0: Preliminary data.",
+    "accuracy_text": "accuracy of +/- 5 %",
+    "uncertainty_text": "precision as reported in the data file",
+    "ulod_flag": -7777,
+    "ulod_value": "N/A",
+    "llod_flag": -8888,
+    "llod_value": "N/A",
+    "declares_per_observation_qa_flag_variable": false,
+    "other_comments": "blank/N/A in header"
+  }
+}

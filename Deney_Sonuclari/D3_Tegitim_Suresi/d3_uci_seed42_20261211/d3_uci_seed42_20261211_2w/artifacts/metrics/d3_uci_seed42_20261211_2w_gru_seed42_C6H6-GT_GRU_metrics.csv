@@ -1,0 +1,2 @@
+﻿experiment_id,model,target,experiment_type,features,test_observations,mae,mse,rmse,bias,r2,spearman,mre,std_re,mape,undefined_metrics,input_type,window_length,seed,training_time,parameter_count
+d3_uci_seed42_20261211_2w_gru_seed42,GRU,C6H6(GT),primary,"[""PT08.S1(CO)"", ""PT08.S3(NOx)"", ""PT08.S4(NO2)"", ""PT08.S5(O3)"", ""T"", ""RH""]",2064,4.457434876271467,23.256949455881735,4.822545951660983,4.023528156027796,0.47202330027816025,0.9681655743032967,1.1073548448210682,1.5165709862629917,112.26040049250359,{},sequence,6,42,16.701275400002487,3873

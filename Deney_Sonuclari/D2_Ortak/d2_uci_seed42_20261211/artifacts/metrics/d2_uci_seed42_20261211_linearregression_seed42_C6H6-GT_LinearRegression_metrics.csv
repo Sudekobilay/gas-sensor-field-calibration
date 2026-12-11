@@ -1,0 +1,2 @@
+﻿experiment_id,model,target,experiment_type,features,test_observations,mae,mse,rmse,bias,r2,mre,std_re,mape,spearman,undefined_metrics,input_type,window_length,seed,training_time,parameter_count
+d2_uci_seed42_20261211_linearregression_seed42,LinearRegression,C6H6(GT),primary,"[""PT08.S1(CO)"", ""PT08.S3(NOx)"", ""PT08.S4(NO2)"", ""PT08.S5(O3)"", ""T"", ""RH""]",2064,2.1608245110304445,7.404635360684835,2.721145964604772,-1.6383005584096024,0.8319007852773529,-0.9340627449955909,3.5227856069054484,99.90427452756047,0.9681817063035508,{},pointwise,,42,0.008279899979243055,

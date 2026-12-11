@@ -1,0 +1,10 @@
+[
+  {
+    "model": "MLP-LM",
+    "seed": 42,
+    "stage": "fit",
+    "experiment_id": "d2_uci_seed42_20261210_v2_mlplm_seed42",
+    "error_type": "IndexError",
+    "error": "index 0 is out of bounds for dimension 0 with size 0"
+  }
+]
