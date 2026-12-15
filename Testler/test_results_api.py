@@ -55,3 +55,40 @@ def test_invalid_experiment_group_is_rejected():
         assert "Unknown" in str(exc)
     else:
         raise AssertionError("Unknown group should be rejected")
+
+
+def test_latest_run_uses_name_date_stamp_not_file_times():
+    listed = results_api.list_experiments()["D2"]
+    assert listed[-1] == "d2_uci_5seed_20261215"
+    assert results_api.experiment_summary("D2")["run_id"] == "d2_uci_5seed_20261215"
+
+
+def test_legacy_two_row_header_comparison_is_flattened():
+    legacy = results_api.experiment_summary("D2", "d2_uci_seed42_20261210_v2")
+    assert len(legacy["metrics"]) == 5
+    assert {"model", "mae_mean", "r2_mean"} <= set(legacy["metrics"][0])
+
+
+def test_d2_predictions_are_aligned_for_all_models():
+    payload = results_api.d2_predictions("d2_uci_seed42_20261211", seed=42)
+    assert set(payload["models"]) == {
+        "LinearRegression", "MLP", "MLP-LM", "RBFRegressor", "LSTM", "GRU"
+    }
+    assert len(payload["rows"]) == 2064
+    assert {"timestamp", "actual", "GRU"} <= set(payload["rows"][0])
+
+
+def test_unknown_seed_predictions_raise_not_found():
+    try:
+        results_api.d2_predictions("d2_uci_seed42_20261211", seed=999)
+    except FileNotFoundError:
+        pass
+    else:
+        raise AssertionError("Missing seed should raise FileNotFoundError")
+
+
+def test_supplementary_results_expose_e1_d1_and_paper_reference():
+    payload = results_api.supplementary_results()
+    assert payload["paper_reference"]["mae"] == 0.0337
+    assert len(payload["d1"]) == 8
+    assert {row["variant"] for row in payload["e1"]} >= {"D2 (ham)"}

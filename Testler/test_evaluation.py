@@ -674,7 +674,8 @@ def test_r2_undefined_metrics_are_explicit_and_other_metrics_are_kept(
     evaluation = evaluate_model(result, model, experiment_id="constant-target")
     row = evaluation.metrics.iloc[0]
 
-    assert row["mae"] == 0.0
+    # Floating-point least squares may leave ~1e-16 residuals on a constant target.
+    assert row["mae"] == pytest.approx(0.0, abs=1e-12)
     assert row["r2"] == UNDEFINED_METRIC
     assert json.loads(row["undefined_metrics"]) == {
         "r2": "R2 is undefined for a constant target",

@@ -1,0 +1,41 @@
+{
+  "run_id": "ek_20261215",
+  "seeds": [
+    42,
+    1,
+    2,
+    3,
+    4
+  ],
+  "created_at_utc": "2026-12-15T11:59:57.804304+00:00",
+  "target": "C6H6(GT)",
+  "unit": "µg/m³",
+  "d2_features": [
+    "PT08.S1(CO)",
+    "PT08.S3(NOx)",
+    "PT08.S4(NO2)",
+    "PT08.S5(O3)",
+    "T",
+    "RH"
+  ],
+  "s2_features": [
+    "PT08.S1(CO)",
+    "PT08.S2(NMHC)",
+    "PT08.S3(NOx)",
+    "PT08.S4(NO2)",
+    "PT08.S5(O3)",
+    "T",
+    "RH"
+  ],
+  "paper_mlp": {
+    "hidden_layers": [
+      5
+    ],
+    "activation": "tanh",
+    "optimizer": "rprop",
+    "learning_rate": 0.01,
+    "epochs": 1000,
+    "batch": "full",
+    "patience": 50
+  }
+}

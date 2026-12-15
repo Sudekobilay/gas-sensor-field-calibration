@@ -3,13 +3,48 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RESULTS_ROOT = PROJECT_ROOT / "Deney_Sonuclari"
+SUPPLEMENTARY_ROOT = RESULTS_ROOT / "Ek_Deneyler"
+
+# Display names for the model slugs used in D2 artifact file names.
+MODEL_SLUGS = {
+    "linearregression": "LinearRegression",
+    "mlp": "MLP",
+    "mlplm": "MLP-LM",
+    "rbf": "RBFRegressor",
+    "lstm": "LSTM",
+    "gru": "GRU",
+}
+
+# Values reported by De Vito et al. (2008) for the 8-month, 3-fold CV benzene
+# experiment (see Arastirma/02_Makale_2008_Incelemesi.md, section 6.1).
+PAPER_REFERENCE = {
+    "source": "De Vito et al. (2008), 8 aylık eğitim, 3 katlı çapraz doğrulama",
+    "mae": 0.0337,
+    "mse": 0.000910,
+    "mre": 0.0069,
+    "std_re": 0.0891,
+    "scc": 0.9998,
+    "unit": "µg/m³",
+}
+
+
+def _run_sort_key(path: Path) -> tuple[str, str]:
+    """Order runs by the YYYYMMDD stamp in their name, then by name.
+
+    File modification times change when a repository is cloned, so they are
+    not used; the date written into the run identifier is stable.
+    """
+    stamps = re.findall(r"(20\d{6})", path.name)
+    return (stamps[-1] if stamps else "", path.name)
 
 
 def _json(path: Path) -> Any:
@@ -27,21 +62,45 @@ def _csv(path: Path) -> list[dict[str, Any]]:
 
 
 def list_experiments() -> dict[str, list[str]]:
-    """Return available D2, D3 and D4 result run IDs."""
+    """Return completed D2, D3 and D4 result run IDs, oldest to newest."""
     groups = {
         "D2": RESULTS_ROOT / "D2_Ortak",
         "D3": RESULTS_ROOT / "D3_Tegitim_Suresi",
         "D4": RESULTS_ROOT / "D4_Aylik_Performans",
     }
     return {
-        key: sorted(
-            (p.name for p in path.iterdir() if p.is_dir()),
-            key=lambda name: ((path / name).stat().st_mtime_ns, name),
-        )
+        key: [
+            p.name
+            for p in sorted(
+                (p for p in path.iterdir() if p.is_dir() and _has_results(p)),
+                key=_run_sort_key,
+            )
+        ]
         if path.exists()
         else []
         for key, path in groups.items()
     }
+
+
+def _has_results(run: Path) -> bool:
+    """A run is complete when it has a comparison or monthly table."""
+    if (run / "comparison.csv").is_file() or (run / "monthly_metrics.csv").is_file():
+        return True
+    return any((child / "comparison.csv").is_file() for child in run.iterdir() if child.is_dir())
+
+
+def _comparison_csv(path: Path) -> list[dict[str, Any]]:
+    """Read comparison.csv; legacy files with a two-row header are flattened."""
+    with path.open(encoding="utf-8-sig") as handle:
+        handle.readline()
+        second = handle.readline()
+    if second.startswith(",mean,std"):
+        frame = pd.read_csv(path, header=[0, 1], index_col=0)
+        frame.columns = [f"{metric}_{stat}" for metric, stat in frame.columns]
+        frame = frame.reset_index().rename(columns={frame.index.name or "index": "model"})
+        frame = frame.astype(object).where(pd.notna(frame), None)
+        return frame.to_dict(orient="records")
+    return _csv(path)
 
 
 def _find_run(group: str, run_id: str | None = None) -> Path:
@@ -55,7 +114,10 @@ def _find_run(group: str, run_id: str | None = None) -> Path:
             raise FileNotFoundError(f"Unknown {group} run: {run_id}")
         return run
     runs = (
-        sorted((p for p in base.iterdir() if p.is_dir()), key=lambda p: (p.stat().st_mtime_ns, p.name))
+        sorted(
+            (p for p in base.iterdir() if p.is_dir() and _has_results(p)),
+            key=_run_sort_key,
+        )
         if base.exists()
         else []
     )
@@ -75,7 +137,7 @@ def experiment_summary(group: str, run_id: str | None = None) -> dict[str, Any]:
             break
     comparison = run / "comparison.csv"
     if comparison.is_file():
-        result["metrics"] = _csv(comparison)
+        result["metrics"] = _comparison_csv(comparison)
     elif group == "D3":
         rows: list[dict[str, Any]] = []
         for child in sorted(run.iterdir(), key=lambda p: p.name):
@@ -109,6 +171,65 @@ def frappe_audit() -> dict[str, Any]:
     }
 
 
+def d2_predictions(run_id: str | None = None, seed: int = 42) -> dict[str, Any]:
+    """Return stored test-set predictions of all D2 models for one seed.
+
+    Rows are aligned on the test timestamp; values are read from the saved
+    ``*_predictions.csv`` files and are never recomputed.
+    """
+    run = _find_run("D2", run_id)
+    metrics_dir = run / "artifacts" / "metrics"
+    pattern = re.compile(rf"_([a-z]+)_seed{seed}_C6H6-GT_.+_predictions\.csv$")
+    merged: pd.DataFrame | None = None
+    models: list[str] = []
+    for path in sorted(metrics_dir.glob(f"*_seed{seed}_*_predictions.csv")):
+        match = pattern.search(path.name)
+        if not match or match.group(1) not in MODEL_SLUGS:
+            continue
+        name = MODEL_SLUGS[match.group(1)]
+        frame = pd.read_csv(path, usecols=["timestamp", "actual", "predicted"])
+        frame = frame.rename(columns={"predicted": name})
+        if merged is None:
+            merged = frame
+        else:
+            if not np.array_equal(merged["actual"].to_numpy(), frame["actual"].to_numpy()):
+                raise ValueError(f"Prediction files of run {run.name} are not aligned")
+            merged[name] = frame[name].to_numpy()
+        models.append(name)
+    if merged is None:
+        raise FileNotFoundError(f"No predictions for seed {seed} in run {run.name}")
+    merged = merged.astype(object).where(pd.notna(merged), None)
+    return {
+        "group": "D2",
+        "run_id": run.name,
+        "seed": seed,
+        "models": models,
+        "unit": "µg/m³",
+        "rows": merged.to_dict(orient="records"),
+    }
+
+
+def supplementary_results(run_id: str | None = None) -> dict[str, Any]:
+    """Return E1 (target scaling) and D1 (paper-protocol control) summaries."""
+    if not SUPPLEMENTARY_ROOT.exists():
+        raise FileNotFoundError("No supplementary results found")
+    runs = sorted((p for p in SUPPLEMENTARY_ROOT.iterdir() if p.is_dir()), key=_run_sort_key)
+    if run_id is not None:
+        runs = [p for p in runs if p.name == run_id]
+    if not runs:
+        raise FileNotFoundError(f"Unknown supplementary run: {run_id}")
+    run = runs[-1]
+    result: dict[str, Any] = {"run_id": run.name, "paper_reference": PAPER_REFERENCE}
+    for key, name in (("e1", "e1_summary.csv"), ("d1", "d1_summary.csv")):
+        if (run / name).is_file():
+            result[key] = _csv(run / name)
+    if (run / "summary.md").is_file():
+        result["summary"] = (run / "summary.md").read_text(encoding="utf-8")
+    if (run / "config.json").is_file():
+        result["config"] = _json(run / "config.json")
+    return result
+
+
 def create_app():
     """Create the optional FastAPI application without import-time dependency."""
     from fastapi import FastAPI, HTTPException
@@ -130,6 +251,20 @@ def create_app():
     def get_training_time(group: str, run_id: str | None = None):
         try:
             return training_duration(group.upper(), run_id)
+        except (FileNotFoundError, ValueError) as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.get("/api/experiments/D2/predictions")
+    def get_d2_predictions(run_id: str | None = None, seed: int = 42):
+        try:
+            return d2_predictions(run_id, seed)
+        except (FileNotFoundError, ValueError) as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.get("/api/supplementary")
+    def get_supplementary(run_id: str | None = None):
+        try:
+            return supplementary_results(run_id)
         except (FileNotFoundError, ValueError) as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 

@@ -1,0 +1,2 @@
+﻿experiment_id,model,target,experiment_type,features,test_observations,mae,mse,rmse,bias,r2,mre,std_re,mape,spearman,undefined_metrics,input_type,window_length,seed,training_time,parameter_count
+d2_uci_5seed_20261215_mlp_seed3,MLP,C6H6(GT),primary,"[""PT08.S1(CO)"", ""PT08.S3(NOx)"", ""PT08.S4(NO2)"", ""PT08.S5(O3)"", ""T"", ""RH""]",2064,4.009627993222092,18.577795698696008,4.310196712297016,3.9696031740654596,0.5782489324444275,0.9721870765179815,1.082721913721824,97.34099850319792,0.9697529546668687,{},pointwise,,3,2.5992633910000222,769
