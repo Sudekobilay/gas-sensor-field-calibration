@@ -168,8 +168,8 @@ class TorchTrainer:
     ) -> None:
         if not isinstance(optimizer, str):
             raise TypeError("optimizer must be a string")
-        if optimizer not in {"adam", "sgd"}:
-            raise ValueError("optimizer must be 'adam' or 'sgd'")
+        if optimizer not in {"adam", "sgd", "rprop"}:
+            raise ValueError("optimizer must be 'adam', 'sgd' or 'rprop'")
         if isinstance(learning_rate, bool) or not isinstance(
             learning_rate, (int, float)
         ):
@@ -313,9 +313,13 @@ class TorchTrainer:
         generator.manual_seed(self.seed)
         network = network_factory().to(device="cpu", dtype=torch.float64)
 
-        optimizer_type = (
-            torch.optim.Adam if self.optimizer == "adam" else torch.optim.SGD
-        )
+        # RPROP (De Vito et al. 2008) uses only gradient signs; it is meant
+        # for full-batch updates, so callers should leave batch_size=None.
+        optimizer_type = {
+            "adam": torch.optim.Adam,
+            "sgd": torch.optim.SGD,
+            "rprop": torch.optim.Rprop,
+        }[self.optimizer]
         optimizer = optimizer_type(network.parameters(), lr=self.learning_rate)
         train_losses: list[float] = []
         validation_losses: list[float] = []

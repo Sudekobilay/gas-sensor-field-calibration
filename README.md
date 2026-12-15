@@ -6,119 +6,104 @@ developed for the YZM517 Artificial Neural Networks course.
 
 ## Project Overview
 
-Low-cost metal-oxide gas sensor responses can be affected by cross-sensitivities,
-environmental conditions, and changes over time. This project provides an
-infrastructure for studying how sensor responses can be used to estimate
-concentrations measured by a reference gas analyzer.
+Low-cost metal-oxide gas sensor responses are affected by cross-sensitivities,
+environmental conditions and changes over time. This project estimates the
+**benzene concentration measured by a reference analyzer, `C6H6(GT)` (µg/m³)**,
+from the responses of the UCI Air Quality multisensor device, and compares
+neural-network calibration models with simple baselines under a leakage-aware,
+chronological protocol. The reference study is De Vito et al. (2008).
 
-The repository includes data loading and validation, chronological data
-preparation and splitting, train-fitted preprocessing, Linear Regression and
-MLP model infrastructure, regression metrics, and evaluation tools. These
-software components do not establish scientific model performance or show that
-one model is superior.
+## Scientific Scope and Protocol (fixed)
 
-## Current Status
+| Item | Decision |
+|---|---|
+| Dataset | UCI Air Quality, `Veri_Seti/raw/AirQualityUCI.xlsx` (9,357 hourly rows, `-200` = missing) |
+| Target | `C6H6(GT)`, µg/m³ |
+| Inputs (main experiments) | `PT08.S1(CO)`, `PT08.S3(NOx)`, `PT08.S4(NO2)`, `PT08.S5(O3)`, `T`, `RH` |
+| Excluded inputs | `PT08.S2(NMHC)` (deterministic relation with `C6H6(GT)` in this dataset), all `(GT)` reference columns, `AH`, target lags |
+| Split | Chronological: train 2004-03-10 18:00 → 2004-10-30, validation → 2005-01-01, test → 2005-04-05 (exclusive), 48 h embargo between partitions |
+| Preprocessing | Mean imputation + standard scaling, fitted on training rows only |
+| Metrics | MAE, MSE, RMSE, R², Bias, Spearman, MRE, STD_RE, MAPE |
 
-- The target gas has not been finalized.
-- The experimental protocol and chronological split boundaries have not been
-  finalized.
-- The technical infrastructure is in place, but final scientific experiment
-  results are not yet available.
-- Existing models and metrics must not be interpreted as scientific performance
-  results.
+Validation data is used only for early stopping and RBF model selection; the
+test partition is never used for fitting or selection.
 
-## Dataset and Attribution
+## Experiments
 
-The project uses the Air Quality dataset from the UCI Machine Learning
-Repository. The working workbook is
-[AirQualityUCI.xlsx](Veri_Seti/raw/AirQualityUCI.xlsx).
+| ID | Question | Code | Results |
+|---|---|---|---|
+| D0 | Data audit | `Kaynak_Kodlar/data/audit.py` | `Arastirma/05_D0_Denetim_Raporu.md` |
+| D2 | Six models on a common test set (LR, MLP-Adam, MLP-LM, RBF, LSTM, GRU) | `d2_experiments.py` | `Deney_Sonuclari/D2_Ortak/` (`d2_uci_seed42_20261211`: seed 42; `d2_uci_5seed_20261215`: seeds 42, 1, 2, 3, 4) |
+| D3 | Effect of training duration (1/2/4/8 weeks) | `d3_d4_analysis.py` | `Deney_Sonuclari/D3_Tegitim_Suresi/` |
+| D4 | Monthly test error | `d3_d4_analysis.py` | `Deney_Sonuclari/D4_Aylik_Performans/` |
+| E1 | Target scaling + clipping negative predictions at zero | `ek_deneyler.py` | `Deney_Sonuclari/Ek_Deneyler/ek_20261215/e1_*` |
+| D1 | Paper-protocol control: 5-tanh RPROP MLP, with/without `PT08.S2`, random 3-fold CV vs chronological test | `ek_deneyler.py` | `Deney_Sonuclari/Ek_Deneyler/ek_20261215/d1_*` |
+| FRAPPE | Can FRAPPE serve as independent external validation? (No) | — | `Deney_Sonuclari/FRAPPE_Bagimsiz_Dogrulama/` |
 
-The dataset contains hourly sensor responses and reference gas measurements.
-The value `-200` is a missing-measurement sentinel, not a measured
-concentration.
+D1 rows that use `PT08.S2` or random cross-validation are **control results**
+that illustrate leakage and optimistic evaluation; they are not valid estimates
+of field calibration performance. `D2_Ortak/d2_uci_seed42_20261210*`,
+`Deney_Sonuclari/metrics`, `Deney_Sonuclari/plots` and
+`Deney_Sonuclari/comparisons` are earlier development runs kept for traceability.
 
-**Dataset citation**
+## Reproducing the Experiments
 
-> Vito, S. (2008). *Air Quality* [Dataset]. UCI Machine Learning Repository.
-> [DOI: 10.24432/C59K5F](https://doi.org/10.24432/C59K5F)
+Run from the repository root after installation (see below). Every command
+writes to a new directory and refuses to overwrite existing results.
 
-Please follow the dataset's official attribution and license terms. Sensor
-response variables and reference gas concentrations are different measurement
-types and should not be treated as interchangeable.
+```powershell
+python run_experiments.py d2 --seeds 42 1 2 3 4 --run-id d2_yeni   # ~1 h on CPU
+python run_experiments.py d3 --seed 42 --run-id d3_yeni
+python run_experiments.py d4 --d2-run d2_uci_seed42_20261211 --run-id d4_yeni
+python -m Kaynak_Kodlar.ek_deneyler --run-id ek_yeni                 # E1 + D1
+python -m Kaynak_Kodlar.data.audit   # D0 (regenerates Arastirma/05_D0_*)
+```
+
+## Results Dashboard (optional)
+
+A read-only FastAPI service serves the stored results to a React dashboard.
+
+```powershell
+# Terminal 1 (repository root)
+python -m uvicorn --factory Kaynak_Kodlar.results_api:create_app --port 8000
+# Terminal 2
+cd frontend
+npm ci
+npm run dev
+```
+
+Then open the address printed by Vite (usually http://localhost:5173).
 
 ## Project Structure
 
 ```text
-YSA-Projesi/
-|-- Kaynak_Kodlar/
-|   |-- data/
-|   |-- preprocessing/
-|   |-- models/
-|   |-- training/
-|   |-- metrics/
-|   |-- experiments/       # Empty
-|   |-- pipeline.py
-|   `-- evaluation.py
-|-- Testler/
-|-- Veri_Seti/
-|   |-- raw/AirQualityUCI.xlsx
-|   `-- processed/         # Empty
-|-- Deney_Sonuclari/
-|   |-- metrics/           # Empty
-|   `-- plots/             # Empty
-|-- Arastirma/
-|-- Rapor/                 # Empty
-|-- requirements.txt
-|-- requirements-dev.txt
-|-- pyproject.toml
-`-- README.md
+|-- Kaynak_Kodlar/          # data, preprocessing, models, training, metrics, experiments, API
+|-- Testler/                # pytest unit and integration tests
+|-- Veri_Seti/raw/          # AirQualityUCI.xlsx
+|-- Deney_Sonuclari/        # stored experiment outputs (metrics, predictions, configs, plots)
+|-- Arastirma/              # literature and data analyses (Turkish)
+|-- frontend/               # React + Vite results dashboard
+|-- Rapor/                  # IEEE course report
+|-- run_experiments.py      # command-line entry point for D2/D3/D4
+`-- requirements*.txt, pyproject.toml
 ```
 
-The main module groups are:
-
-- `data/`: loading, time parsing, validation, target/feature preparation, and
-  chronological splitting.
-- `preprocessing/`: imputation and scaling fitted on training data.
-- `models/` and `training/`: the shared regressor interface, Linear Regression,
-  MLP architecture, and their training methods.
-- `metrics/`, `pipeline.py`, and `evaluation.py`: regression metrics, data-flow
-  integration, test-set evaluation, comparison, and result artifacts.
-- `Testler/`: unit and integration tests.
-
-## System Architecture
-
-### Data Pipeline
+### Pipeline
 
 ```mermaid
 flowchart LR
-    A["run_pipeline"] --> B["Load"] --> C["Validate"]
-    C --> D["Prepare and split"] --> E["Fit preprocessing on train"]
-    E --> F["Transform partitions"] --> G["PipelineResult"]
+    A["Load xlsx"] --> B["Validate"] --> C["Select target and safe inputs"]
+    C --> D["Chronological split + 48 h embargo"] --> E["Fit imputer/scaler on train"]
+    E --> F["Train models (validation for early stopping)"] --> G["Evaluate once on test"]
+    G --> H["Metrics, predictions, configs, plots"]
 ```
 
-The caller supplies the target, features, chronological boundaries, and
-preprocessing settings. `run_pipeline()` returns the prepared and transformed
-partitions; it does not train a model.
+## Dataset and Attribution
 
-### Model Training and Evaluation
+> Vito, S. (2008). *Air Quality* [Dataset]. UCI Machine Learning Repository.
+> [DOI: 10.24432/C59K5F](https://doi.org/10.24432/C59K5F)
 
-```mermaid
-flowchart LR
-    A["PipelineResult"] --> B["Caller selects model"]
-    B --> C["LinearRegression.fit"]
-    B --> D["MLP.fit"]
-    A -. "Optional validation" .-> D
-    C --> E["Fitted model"]
-    D --> E
-    A --> F["Evaluate on test"]
-    E --> F --> G["Metrics and results"]
-    G --> H["Figures, files, or comparison"]
-```
-
-Models are fitted with training data. For MLP, optional validation data supports
-loss monitoring and early stopping, but does not contribute to gradient
-updates. Test data is not used to fit preprocessing or train a model; it is
-reserved for evaluation.
+Please follow the dataset's official attribution and license terms.
 
 ## Python Support and Installation
 
